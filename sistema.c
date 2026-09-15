@@ -33,11 +33,30 @@ void cadastro(struct Usuario *usuario)
     printf("Parabens %s! O seu cadastro foi concluido com sucesso.\n",usuario->nome_usuario);
 }
 
+void alterar_cadastro(struct Usuario *usuario)
+{
+    int opcao;
+    
+    printf("Qual informacao voce deseja alterar?\n");
+    printf("[1] Nome\n");
+    printf("[2] Idade\n");
+    printf("[3] Peso\n");
+    printf("[4] Todas\n");
+    printf("[5] Retornar ao menu\n");
+    scanf("%d",&opcao);
+    
+    while(opcao < 1 || opcao > 5){
+        printf("Opcao invalida, digite um valor entre 1 e 5\n");
+        scanf("%d",&opcao);
+    }
+}
+
 int main()
 {
     struct Usuario usuario;
 
     cadastro(&usuario);
+    alterar_cadastro(&usuario);
 
     return 0;
 }
