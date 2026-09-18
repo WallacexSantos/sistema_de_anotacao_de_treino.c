@@ -90,12 +90,28 @@ void alterar_cadastro(struct Usuario *usuario)
     }
 }
 
+void menu()
+{
+    int opcao;
+    
+    do{
+    printf("[1] Cadastrar treino\n");
+    printf("[2] Listar fichas de treino\n");
+    printf("[3] Calcular 1RM\n");
+    printf("[4] Melhor performance\n");
+    printf("[5] Avaliar performance\n");
+    printf("[6] Alterar cadastro\n");
+    printf("[7] Sair\n");
+    }while(opcao != 7);
+}
+
 int main()
 {
     struct Usuario usuario;
 
     cadastro(&usuario);
     alterar_cadastro(&usuario);
+    menu();
 
     return 0;
 }
