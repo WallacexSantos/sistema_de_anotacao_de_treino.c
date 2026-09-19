@@ -93,7 +93,7 @@ void alterar_cadastro(struct Usuario *usuario)
 void menu()
 {
     int opcao;
-    
+
     do{
     printf("[1] Cadastrar treino\n");
     printf("[2] Listar fichas de treino\n");
@@ -102,6 +102,40 @@ void menu()
     printf("[5] Avaliar performance\n");
     printf("[6] Alterar cadastro\n");
     printf("[7] Sair\n");
+    scanf("%d",&opcao);
+    while(opcao < 1 || opcao > 7){
+        printf("Opcao invalida, digite uma opcao valida\n");
+        scanf("%d",&opcao);
+    }
+    switch(opcao){
+        case 1:
+        //funcao
+        break;
+
+        case 2:
+        //funcao
+        break;
+
+        case 3:
+        //funcao
+        break;
+
+        case 4:
+        //funcao
+        break;
+
+        case 5:
+        //funcao
+        break;
+
+        case 6:
+        //funcao
+        break;
+
+        case 7:
+        //funcao
+        break;
+    }
     }while(opcao != 7);
 }
 
