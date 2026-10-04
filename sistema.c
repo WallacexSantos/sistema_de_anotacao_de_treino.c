@@ -9,7 +9,7 @@ struct Usuario
 
 struct Exercicios
 {
-    char char nomes_exercicios[99][30];8d
+    char nomes_exercicios[99][30];
     float carga[99];
     int series[99];
     int repeticoes[99];
@@ -40,10 +40,12 @@ void interface_alterar_cadastro()
 
 void cadastro_nome(struct Usuario *usuario)
 {
-    printf("Digite o seu nome de usuario:\n");
+    printf("Digite o seu nome de usuario (max. 20 caracteres):\n");
     scanf("%20s", usuario->nome_usuario);
-}
 
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+}
 void cadastro_idade(struct Usuario *usuario)
 {
     printf("Digite a sua idade:\n");
@@ -115,7 +117,11 @@ void alterar_cadastro(struct Usuario *usuario)
     }
 }
 
-void menu(struct Usuario *usuario)
+void cadastrar_treino(struct Exercicios *exercicios)
+{
+
+}
+void menu(struct Usuario *usuario, struct Exercicios *exercicios)
 {
     int opcao;
 
@@ -134,7 +140,7 @@ void menu(struct Usuario *usuario)
         switch (opcao)
         {
             case 1:
-                //Cadastrar treino
+                cadastrar_treino(exercicios);
                 break;
 
             case 2:
@@ -168,9 +174,10 @@ void menu(struct Usuario *usuario)
 int main()
 {
     struct Usuario usuario;
+    struct Exercicios exercicios;
 
     cadastro(&usuario);
-    menu(&usuario);
+    menu(&usuario, &exercicios);
 
     return 0;
 }
