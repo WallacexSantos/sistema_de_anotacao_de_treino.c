@@ -38,6 +38,8 @@ void interface_alterar_cadastro()
     printf("[5] Retornar ao menu\n");
 }
 
+//funcoes relacionadas ao cadastro do usuario
+
 void cadastro_nome(struct Usuario *usuario)
 {
     printf("Digite o seu nome de usuario (max. 20 caracteres):\n");
@@ -117,10 +119,24 @@ void alterar_cadastro(struct Usuario *usuario)
     }
 }
 
+//cadastrar/listar treino
+
 void cadastrar_treino(struct Exercicios *exercicios)
 {
 
 }
+
+void listar_ficha_de_treino(struct Exercicios *exercicios)
+{
+    
+}
+
+//calculos/avaliacao performance
+
+
+
+//menu
+
 void menu(struct Usuario *usuario, struct Exercicios *exercicios)
 {
     int opcao;
@@ -144,7 +160,7 @@ void menu(struct Usuario *usuario, struct Exercicios *exercicios)
                 break;
 
             case 2:
-                //Listar fichas de treino
+                listar_ficha_de_treino(exercicios);
                 break;
 
             case 3:
