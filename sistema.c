@@ -7,9 +7,19 @@ struct Usuario
     float peso;
 };
 
+struct Exercicios
+{
+    char char nomes_exercicios[99][30];8d
+    float carga[99];
+    int series[99];
+    int repeticoes[99];
+};
+
+//implementacao das funcoes
+
 void interface_menu()
 {
-    printf("[1] Cadastrar treino\n");
+    printf("\n[1] Cadastrar treino\n");
     printf("[2] Listar fichas de treino\n");
     printf("[3] Calcular 1RM\n");
     printf("[4] Melhor performance\n");
@@ -20,7 +30,7 @@ void interface_menu()
 
 void interface_alterar_cadastro()
 {
-    printf("Qual informacao voce deseja alterar?\n");
+    printf("\nQual informacao voce deseja alterar?\n");
     printf("[1] Nome\n");
     printf("[2] Idade\n");
     printf("[3] Peso\n");
@@ -34,26 +44,16 @@ void cadastro_nome(struct Usuario *usuario)
     scanf("%20s", usuario->nome_usuario);
 }
 
-int idade_valida(int idade)
-{
-    return idade >= 12 && idade <= 120;
-}
-
 void cadastro_idade(struct Usuario *usuario)
 {
     printf("Digite a sua idade:\n");
     scanf("%d", &usuario->idade);
 
-    while (!idade_valida(usuario->idade))
+    while (usuario->idade < 12 || usuario->idade > 120)
     {
         printf("Idade invalida! A idade permitida e de 12 a 120 anos.\n");
         scanf("%d", &usuario->idade);
     }
-}
-
-int peso_valido(float peso)
-{
-    return peso >= 30 && peso <= 300;
 }
 
 void cadastro_peso(struct Usuario *usuario)
@@ -61,7 +61,7 @@ void cadastro_peso(struct Usuario *usuario)
     printf("Digite o seu peso em KG:\n");
     scanf("%f", &usuario->peso);
 
-    while (!peso_valido(usuario->peso))
+    while (usuario->peso < 30 || usuario->peso > 300)
     {
         printf("Peso invalido! O peso permitido e de 30 a 300 kg.\n");
         scanf("%f", &usuario->peso);
@@ -74,8 +74,7 @@ void cadastro(struct Usuario *usuario)
     cadastro_idade(usuario);
     cadastro_peso(usuario);
 
-    printf("Parabens %s! O seu cadastro foi concluido com sucesso.\n",
-           usuario->nome_usuario);
+    printf("Parabens %s! O seu cadastro foi concluido com sucesso.\n",usuario->nome_usuario);
 }
 
 void alterar_cadastro(struct Usuario *usuario)
@@ -112,7 +111,7 @@ void alterar_cadastro(struct Usuario *usuario)
             break;
 
         case 5:
-            break;
+            return;
     }
 }
 
@@ -135,18 +134,23 @@ void menu(struct Usuario *usuario)
         switch (opcao)
         {
             case 1:
+                //Cadastrar treino
                 break;
 
             case 2:
+                //Listar fichas de treino
                 break;
 
             case 3:
+                //Calcular 1RM
                 break;
 
             case 4:
+                //Melhor performance
                 break;
 
             case 5:
+                //Avaliar performance
                 break;
 
             case 6:
@@ -154,6 +158,7 @@ void menu(struct Usuario *usuario)
                 break;
 
             case 7:
+                printf("Saindo do programa...\n");
                 break;
         }
 
