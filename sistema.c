@@ -9,10 +9,11 @@ struct Usuario
 
 struct Exercicios
 {
-    char nomes_exercicios[99][30];
-    float carga[99];
+    char nomes_exercicios[99][31];
+    float carga[99][99];
     int series[99];
-    int repeticoes[99];
+    int repeticoes[99][99];
+    int cadastros;
 };
 
 //implementacao das funcoes
@@ -123,7 +124,27 @@ void alterar_cadastro(struct Usuario *usuario)
 
 void cadastrar_treino(struct Exercicios *exercicios)
 {
+    printf("Digite o nome do exercicio:\n");
+    scanf("%30s", exercicios->nomes_exercicios[exercicios->cadastros]);
 
+    // Limpa o buffer
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+
+    printf("Digite a quantidade de series:\n");
+    scanf("%d", &exercicios->series[exercicios->cadastros]);
+
+    for (int i = 0; i < exercicios->series[exercicios->cadastros]; i++)
+    {
+        printf("Digite a quantidade de repeticoes da serie %d:\n", i + 1);
+        scanf("%d", &exercicios->repeticoes[exercicios->cadastros][i]);
+
+        printf("Digite a carga da serie %d (kg):\n", i + 1);
+        scanf("%f", &exercicios->carga[exercicios->cadastros][i]);
+    }
+
+    exercicios->cadastros++;
+    printf("Exercicio cadastrado com sucesso!\n");
 }
 
 void listar_ficha_de_treino(struct Exercicios *exercicios)
@@ -191,6 +212,7 @@ int main()
 {
     struct Usuario usuario;
     struct Exercicios exercicios;
+    exercicios.cadastros = 0;
 
     cadastro(&usuario);
     menu(&usuario, &exercicios);
