@@ -13,11 +13,12 @@ struct Exercicios
     float carga[99][99];
     int series[99];
     int repeticoes[99][99];
-    int cadastros;
+    int grupo[99];         // Guarda a qual sessão/ficha o exercício pertence
+    int cadastros;         // Total de exercícios cadastrados no geral
+    int total_sessoes;     // Controla quantas sessões/fichas de treino já foram feitas
 };
 
-//implementacao das funcoes
-
+// Declarações de interface
 void interface_menu()
 {
     printf("\n[1] Cadastrar treino\n");
@@ -39,8 +40,7 @@ void interface_alterar_cadastro()
     printf("[5] Retornar ao menu\n");
 }
 
-//funcoes relacionadas ao cadastro do usuario
-
+// Funções relacionadas ao cadastro do usuário
 void cadastro_nome(struct Usuario *usuario)
 {
     printf("Digite o seu nome de usuario (max. 20 caracteres):\n");
@@ -49,6 +49,7 @@ void cadastro_nome(struct Usuario *usuario)
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
+
 void cadastro_idade(struct Usuario *usuario)
 {
     printf("Digite a sua idade:\n");
@@ -79,7 +80,7 @@ void cadastro(struct Usuario *usuario)
     cadastro_idade(usuario);
     cadastro_peso(usuario);
 
-    printf("Parabens %s! O seu cadastro foi concluido com sucesso.\n",usuario->nome_usuario);
+    printf("Parabens %s! O seu cadastro foi concluido com sucesso.\n", usuario->nome_usuario);
 }
 
 void alterar_cadastro(struct Usuario *usuario)
@@ -120,44 +121,90 @@ void alterar_cadastro(struct Usuario *usuario)
     }
 }
 
-//cadastrar/listar treino
-
+// Cadastrar treino
 void cadastrar_treino(struct Exercicios *exercicios)
 {
-    printf("Digite o nome do exercicio:\n");
-    scanf("%30s", exercicios->nomes_exercicios[exercicios->cadastros]);
+    int quant_exercicios = 0;
+    int grupo_atual = exercicios->total_sessoes;
 
-    // Limpa o buffer
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF);
+    printf("O treino teve quantos exercicios?\n");
+    scanf("%d", &quant_exercicios);
 
-    printf("Digite a quantidade de series:\n");
-    scanf("%d", &exercicios->series[exercicios->cadastros]);
+    // O grupo deste lote de exercícios será o número da sessão atual
 
-    for (int i = 0; i < exercicios->series[exercicios->cadastros]; i++)
+
+    for (int i = 0; i < quant_exercicios; i++)
     {
-        printf("Digite a quantidade de repeticoes da serie %d:\n", i + 1);
-        scanf("%d", &exercicios->repeticoes[exercicios->cadastros][i]);
+        printf("Digite o nome do exercicio %d:\n", i + 1);
+        scanf("%30s", exercicios->nomes_exercicios[exercicios->cadastros]);
 
-        printf("Digite a carga da serie %d (kg):\n", i + 1);
-        scanf("%f", &exercicios->carga[exercicios->cadastros][i]);
+        // Limpa o buffer
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF);
+
+        printf("Digite a quantidade de series:\n");
+        scanf("%d", &exercicios->series[exercicios->cadastros]);
+
+        for (int j = 0; j < exercicios->series[exercicios->cadastros]; j++)
+        {
+            printf("Digite a quantidade de repeticoes da serie %d:\n", j + 1);
+            scanf("%d", &exercicios->repeticoes[exercicios->cadastros][j]);
+
+            printf("Digite a carga da serie %d (kg):\n", j + 1);
+            scanf("%f", &exercicios->carga[exercicios->cadastros][j]);
+        }
+
+        // Associa o exercício ao grupo da sessão atual automaticamente
+        exercicios->grupo[exercicios->cadastros] = grupo_atual;
+
+        exercicios->cadastros++;
+        printf("Exercicio cadastrado com sucesso!\n");
     }
 
-    exercicios->cadastros++;
-    printf("Exercicio cadastrado com sucesso!\n");
+    // Incrementa a sessão para o próximo cadastro criar um novo grupo
+    exercicios->total_sessoes++;
 }
 
+// Listar fichas de treino agrupadas por sessão
 void listar_ficha_de_treino(struct Exercicios *exercicios)
 {
-    
+    if (exercicios->cadastros == 0)
+    {
+        printf("\nNenhum exercicio cadastrado ate o momento.\n");
+        return;
+    }
+
+    printf("\n========================================\n");
+    printf("           FICHAS DE TREINO             ");
+    printf("\n========================================\n");
+
+    // Passa por cada sessão/grupo cadastrado
+    for (int g = 0; g < exercicios->total_sessoes; g++)
+    {
+        printf("\n--- Treino / Ficha %d ---\n", g + 1);
+
+        // Procura e exibe todos os exercícios pertencentes a este grupo
+        for (int i = 0; i < exercicios->cadastros; i++)
+        {
+            if (exercicios->grupo[i] == g)
+            {
+                printf("  * Exercicio: %s\n", exercicios->nomes_exercicios[i]);
+                printf("    Series: %d\n", exercicios->series[i]);
+
+                for (int j = 0; j < exercicios->series[i]; j++)
+                {
+                    printf("      -> Serie %d: %d reps | %.2f kg\n",
+                           j + 1,
+                           exercicios->repeticoes[i][j],
+                           exercicios->carga[i][j]);
+                }
+            }
+        }
+    }
+    printf("========================================\n");
 }
 
-//calculos/avaliacao performance
-
-
-
-//menu
-
+// Menu principal
 void menu(struct Usuario *usuario, struct Exercicios *exercicios)
 {
     int opcao;
@@ -165,7 +212,6 @@ void menu(struct Usuario *usuario, struct Exercicios *exercicios)
     do
     {
         interface_menu();
-
         scanf("%d", &opcao);
 
         while (opcao < 1 || opcao > 7)
@@ -185,15 +231,15 @@ void menu(struct Usuario *usuario, struct Exercicios *exercicios)
                 break;
 
             case 3:
-                //Calcular 1RM
+                // Calcular 1RM (pendente)
                 break;
 
             case 4:
-                //Melhor performance
+                // Melhor performance (pendente)
                 break;
 
             case 5:
-                //Avaliar performance
+                // Avaliar performance (pendente)
                 break;
 
             case 6:
@@ -212,7 +258,10 @@ int main()
 {
     struct Usuario usuario;
     struct Exercicios exercicios;
+
+    // inicializacao das variaveis
     exercicios.cadastros = 0;
+    exercicios.total_sessoes = 0;
 
     cadastro(&usuario);
     menu(&usuario, &exercicios);
