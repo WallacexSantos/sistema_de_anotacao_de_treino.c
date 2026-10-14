@@ -204,6 +204,36 @@ void listar_ficha_de_treino(struct Exercicios *exercicios)
     printf("========================================\n");
 }
 
+//calculos/analisar performance
+
+void calcular_1rm() {
+    float carga, rm;
+    int reps;
+
+    printf("=== CALCULADORA DE 1RM ===\n\n");
+
+    printf("Digite a carga levantada (kg): \n");
+    scanf("%f", &carga);
+
+    while(reps <= 0){
+        printf("\nErro: digite valores maiores que zero.\n");
+        scanf("%f", &carga);
+    }
+
+    printf("Digite a quantidade de repeticoes: \n");
+    scanf("%d", &reps);
+
+    while(reps <= 0){
+        printf("\nErro: digite valores maiores que zero.\n");
+        scanf("%d", &reps);
+    }
+
+    rm = carga * (1 + reps / 30.0);
+
+    printf("\nSeu 1RM estimado e: %.2f kg\n", rm);
+
+}
+
 // Menu principal
 void menu(struct Usuario *usuario, struct Exercicios *exercicios)
 {
@@ -231,7 +261,7 @@ void menu(struct Usuario *usuario, struct Exercicios *exercicios)
                 break;
 
             case 3:
-                // Calcular 1RM (pendente)
+                calcular_1rm();
                 break;
 
             case 4:
