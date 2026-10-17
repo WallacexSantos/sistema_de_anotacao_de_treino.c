@@ -233,6 +233,16 @@ void calcular_1rm() {
     printf("\nSeu 1RM estimado e: %.2f kg\n", rm);
 
 }
+void melhor_performance(struct Exercicios *exercicios)
+{
+//adicionar funcao de erro caso nenhum exercicio tenha sido cadastrado
+//adicionar barra de pesquisa e listar a performance ao longo do tempo
+}
+
+void avaliar_performance(struct Exercicios *exercicios, struct Usuario *usuario)
+{
+
+}
 
 // Menu principal
 void menu(struct Usuario *usuario, struct Exercicios *exercicios)
@@ -265,11 +275,11 @@ void menu(struct Usuario *usuario, struct Exercicios *exercicios)
                 break;
 
             case 4:
-                // Melhor performance (pendente)
+                melhor_performance(exercicios);
                 break;
 
             case 5:
-                // Avaliar performance (pendente)
+                avaliar_performance(exercicios, usuario);
                 break;
 
             case 6:
