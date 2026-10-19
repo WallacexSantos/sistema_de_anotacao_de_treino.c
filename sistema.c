@@ -240,6 +240,47 @@ void melhor_performance(struct Exercicios *exercicios)
 /ex;
 //ficha1 agachamemto...
 //ficha5 agahamento ...
+/*#include <stdio.h>
+
+int main()
+{
+    char pesquisa[100], nomes[21][100];
+    int quantidade, encontrado;
+
+    printf("Quantos nomes deseja cadastrar? ");
+    scanf("%d", &quantidade);
+
+    for (int i = 0; i < quantidade; i++) {
+        printf("Digite um nome: ");
+        scanf("%20s", nomes[i]);
+    }
+
+    printf("Digite o nome para pesquisar: ");
+    scanf("%20s", pesquisa);
+
+    encontrado = 0;
+
+    for (int i = 0; i < quantidade; i++) {
+        int j = 0;
+
+        while (nomes[i][j] == pesquisa[j] &&
+               nomes[i][j] != '\0') {
+            j++;
+        }
+
+        if (nomes[i][j] == '\0' && pesquisa[j] == '\0') {
+            printf("Nome encontrado: %s\n", nomes[i]);
+            encontrado = 1;
+        }
+    }
+
+    if (encontrado == 0) {
+        printf("Nome nao encontrado.\n");
+    }
+
+    return 0;
+}
+*/
 }
 
 void avaliar_performance(struct Exercicios *exercicios, struct Usuario *usuario)
