@@ -215,7 +215,7 @@ void calcular_1rm() {
     printf("Digite a carga levantada (kg): \n");
     scanf("%f", &carga);
 
-    while(reps <= 0){
+    while(carga <= 0){
         printf("\nErro: digite valores maiores que zero.\n");
         scanf("%f", &carga);
     }
@@ -237,6 +237,9 @@ void melhor_performance(struct Exercicios *exercicios)
 {
 //adicionar funcao de erro caso nenhum exercicio tenha sido cadastrado
 //adicionar barra de pesquisa e listar a performance ao longo do tempo
+/ex;
+//ficha1 agachamemto...
+//ficha5 agahamento ...
 }
 
 void avaliar_performance(struct Exercicios *exercicios, struct Usuario *usuario)
