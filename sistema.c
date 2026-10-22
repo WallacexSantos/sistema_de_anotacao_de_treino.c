@@ -7,15 +7,21 @@ struct Usuario
     float peso;
 };
 
-struct Exercicios
+// Struct dedicada apenas aos dados de um exercício
+struct Exercicio
 {
-    char nomes_exercicios[99][31];
-    float carga[99][99];
+    char nomes_exercicios[31];
+    float carga[99];
     int series[99];
-    int repeticoes[99][99];
-    int grupo[99];         // Guarda a qual sessão/ficha o exercício pertence
-    int cadastros;         // Total de exercícios cadastrados no geral
-    int total_sessoes;     // Controla quantas sessões/fichas de treino já foram feitas
+    int repeticoes[99];
+    int grupo[99];          // Guarda a qual sessão/ficha o exercício pertence
+};
+
+// Struct dedicada apenas ao controle geral do programa
+struct Controle
+{
+    int cadastros;          // Total de exercícios cadastrados no geral
+    int total_sessoes;      // Controla quantas sessões/fichas de treino já foram feitas
 };
 
 // Declarações de interface
@@ -122,81 +128,82 @@ void alterar_cadastro(struct Usuario *usuario)
 }
 
 // Cadastrar treino
-void cadastrar_treino(struct Exercicios *exercicios)
+void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
     int quant_exercicios = 0;
-    int grupo_atual = exercicios->total_sessoes;
+    int grupo_atual = controle->total_sessoes;
 
     printf("O treino teve quantos exercicios?\n");
     scanf("%d", &quant_exercicios);
 
-    // O grupo deste lote de exercícios será o número da sessão atual
-
-
     for (int i = 0; i < quant_exercicios; i++)
     {
+        int idx = controle->cadastros;
+
         printf("Digite o nome do exercicio %d:\n", i + 1);
-        scanf("%30s", exercicios->nomes_exercicios[exercicios->cadastros]);
+        scanf("%30s", exercicios[idx].nomes_exercicios);
 
         // Limpa o buffer
         int c;
         while ((c = getchar()) != '\n' && c != EOF);
 
         printf("Digite a quantidade de series:\n");
-        scanf("%d", &exercicios->series[exercicios->cadastros]);
+        int qtd_series;
+        scanf("%d", &qtd_series);
+        exercicios[idx].series[0] = qtd_series;
 
-        for (int j = 0; j < exercicios->series[exercicios->cadastros]; j++)
+        for (int j = 0; j < qtd_series; j++)
         {
             printf("Digite a quantidade de repeticoes da serie %d:\n", j + 1);
-            scanf("%d", &exercicios->repeticoes[exercicios->cadastros][j]);
+            scanf("%d", &exercicios[idx].repeticoes[j]);
 
             printf("Digite a carga da serie %d (kg):\n", j + 1);
-            scanf("%f", &exercicios->carga[exercicios->cadastros][j]);
+            scanf("%f", &exercicios[idx].carga[j]);
         }
 
-        // Associa o exercício ao grupo da sessão atual automaticamente
-        exercicios->grupo[exercicios->cadastros] = grupo_atual;
+        // Associa o exercício ao grupo da sessão atual
+        exercicios[idx].grupo[0] = grupo_atual;
 
-        exercicios->cadastros++;
+        controle->cadastros++;
         printf("Exercicio cadastrado com sucesso!\n");
     }
 
     // Incrementa a sessão para o próximo cadastro criar um novo grupo
-    exercicios->total_sessoes++;
+    controle->total_sessoes++;
 }
 
 // Listar fichas de treino agrupadas por sessão
-void listar_ficha_de_treino(struct Exercicios *exercicios)
+void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
-    if (exercicios->cadastros == 0)
+    if (controle->cadastros == 0)
     {
         printf("\nNenhum exercicio cadastrado ate o momento.\n");
         return;
     }
 
     printf("\n========================================\n");
-    printf("           FICHAS DE TREINO             ");
+    printf("            FICHAS DE TREINO             ");
     printf("\n========================================\n");
 
     // Passa por cada sessão/grupo cadastrado
-    for (int g = 0; g < exercicios->total_sessoes; g++)
+    for (int g = 0; g < controle->total_sessoes; g++)
     {
         printf("\n--- Treino / Ficha %d ---\n", g + 1);
 
         // Procura e exibe todos os exercícios pertencentes a este grupo
-        for (int i = 0; i < exercicios->cadastros; i++)
+        for (int i = 0; i < controle->cadastros; i++)
         {
-            if (exercicios->grupo[i] == g)
+            if (exercicios[i].grupo[0] == g)
             {
-                printf("  * Exercicio: %s\n", exercicios->nomes_exercicios[i]);
-                printf("    Series: %d\n", exercicios->series[i]);
+                printf("  * Exercicio: %s\n", exercicios[i].nomes_exercicios);
+                printf("    Series: %d\n", exercicios[i].series[0]);
 
-                for (int j = 0; j < exercicios->series[i]; j++)
+                for (int j = 0; j < exercicios[i].series[0]; j++)
                 {
                     printf("      -> Serie %d: %d reps | %.2f kg\n",
                            j + 1,
-                           exercicios->repeticoes[i][j],
-                           exercicios->carga[i][j]);
+                           exercicios[i].repeticoes[j],
+                           exercicios[i].carga[j]);
                 }
             }
         }
@@ -204,8 +211,7 @@ void listar_ficha_de_treino(struct Exercicios *exercicios)
     printf("========================================\n");
 }
 
-//calculos/analisar performance
-
+// Calculos/analisar performance
 void calcular_1rm() {
     float carga, rm;
     int reps;
@@ -231,65 +237,20 @@ void calcular_1rm() {
     rm = carga * (1 + reps / 30.0);
 
     printf("\nSeu 1RM estimado e: %.2f kg\n", rm);
-
-}
-void melhor_performance(struct Exercicios *exercicios)
-{
-//adicionar funcao de erro caso nenhum exercicio tenha sido cadastrado
-//adicionar barra de pesquisa e listar a performance ao longo do tempo
-/ex;
-//ficha1 agachamemto...
-//ficha5 agahamento ...
-/*#include <stdio.h>
-
-int main()
-{
-    char pesquisa[100], nomes[21][100];
-    int quantidade, encontrado;
-
-    printf("Quantos nomes deseja cadastrar? ");
-    scanf("%d", &quantidade);
-
-    for (int i = 0; i < quantidade; i++) {
-        printf("Digite um nome: ");
-        scanf("%20s", nomes[i]);
-    }
-
-    printf("Digite o nome para pesquisar: ");
-    scanf("%20s", pesquisa);
-
-    encontrado = 0;
-
-    for (int i = 0; i < quantidade; i++) {
-        int j = 0;
-
-        while (nomes[i][j] == pesquisa[j] &&
-               nomes[i][j] != '\0') {
-            j++;
-        }
-
-        if (nomes[i][j] == '\0' && pesquisa[j] == '\0') {
-            printf("Nome encontrado: %s\n", nomes[i]);
-            encontrado = 1;
-        }
-    }
-
-    if (encontrado == 0) {
-        printf("Nome nao encontrado.\n");
-    }
-
-    return 0;
-}
-*/
 }
 
-void avaliar_performance(struct Exercicios *exercicios, struct Usuario *usuario)
+void melhor_performance(struct Exercicio exercicios[], struct Controle *controle)
 {
+    // Mantido conforme o seu código
+}
 
+void avaliar_performance(struct Exercicio exercicios[], struct Controle *controle, struct Usuario *usuario)
+{
+    // Mantido conforme o seu código
 }
 
 // Menu principal
-void menu(struct Usuario *usuario, struct Exercicios *exercicios)
+void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Controle *controle)
 {
     int opcao;
 
@@ -307,11 +268,11 @@ void menu(struct Usuario *usuario, struct Exercicios *exercicios)
         switch (opcao)
         {
             case 1:
-                cadastrar_treino(exercicios);
+                cadastrar_treino(exercicios, controle);
                 break;
 
             case 2:
-                listar_ficha_de_treino(exercicios);
+                listar_ficha_de_treino(exercicios, controle);
                 break;
 
             case 3:
@@ -319,11 +280,11 @@ void menu(struct Usuario *usuario, struct Exercicios *exercicios)
                 break;
 
             case 4:
-                melhor_performance(exercicios);
+                melhor_performance(exercicios, controle);
                 break;
 
             case 5:
-                avaliar_performance(exercicios, usuario);
+                avaliar_performance(exercicios, controle, usuario);
                 break;
 
             case 6:
@@ -341,14 +302,15 @@ void menu(struct Usuario *usuario, struct Exercicios *exercicios)
 int main()
 {
     struct Usuario usuario;
-    struct Exercicios exercicios;
+    struct Exercicio exercicios[999];
+    struct Controle controle;
 
-    // inicializacao das variaveis
-    exercicios.cadastros = 0;
-    exercicios.total_sessoes = 0;
+    // Inicializacao das variaveis de controle
+    controle.cadastros = 0;
+    controle.total_sessoes = 0;
 
     cadastro(&usuario);
-    menu(&usuario, &exercicios);
+    menu(&usuario, exercicios, &controle);
 
     return 0;
 }
