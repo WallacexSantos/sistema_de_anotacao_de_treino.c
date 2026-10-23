@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 struct Usuario
 {
@@ -197,7 +198,7 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
     printf("========================================\n");
 }
 
-// Listar fichas de treino agrupadas por sessão
+// Listar fichas de treino agrupadas por sessão (INTOCADA CONFORME PEDIDO)
 void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
     if (controle->cadastros == 0)
@@ -297,30 +298,37 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
         switch (opcao)
         {
             case 1:
+                system("cls");
                 cadastrar_treino(exercicios, controle);
                 break;
 
             case 2:
+                system("cls");
                 listar_ficha_de_treino(exercicios, controle);
                 break;
 
             case 3:
+                system("cls");
                 calcular_1rm();
                 break;
 
             case 4:
+                system("cls");
                 melhor_performance(exercicios, controle);
                 break;
 
             case 5:
+                system("cls");
                 avaliar_performance(exercicios, controle, usuario);
                 break;
 
             case 6:
+                system("cls");
                 alterar_cadastro(usuario);
                 break;
 
             case 7:
+                system("cls");
                 printf("\n========================================\n");
                 printf("Saindo do programa...\n");
                 printf("========================================\n");
