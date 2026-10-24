@@ -1,0 +1,75 @@
+void melhor_performance(struct Exercicio exercicios[], struct Controle *controle, struct Usuario *usuario)
+{
+    if (controle->cadastros == 0)
+    {
+        printf("\nNenhum exercicio cadastrado ate o momento.\n");
+        return;
+    }
+
+    char pesquisa[31];
+    int encontrado = 0;
+    float melhor_multiplo_global = 0;
+    int melhor_serie = 0;
+    int melhor_repeticoes = 0;
+    float melhor_carga = 0;
+
+    printf("\n========================================\n");
+    printf("           MELHOR PERFORMANCE           \n");
+    printf("========================================\n");
+    printf("Digite o nome do exercicio para pesquisar:\n> ");
+    scanf("%30s", pesquisa);
+
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+
+    printf("\n--- Resultados para \"%s\" ---\n", pesquisa);
+
+    for (int i = 0; i < controle->cadastros; i++)
+    {
+        int j = 0;
+
+        while (exercicios[i].nomes_exercicios[j] == pesquisa[j] &&
+               exercicios[i].nomes_exercicios[j] != '\0')
+        {
+            j++;
+        }
+
+        if (exercicios[i].nomes_exercicios[j] == '\0' && pesquisa[j] == '\0')
+        {
+            encontrado = 1;
+            int qtd_series = exercicios[i].series[0];
+
+            printf("\nExercicio: %s (Sessao/Ficha %d)\n", exercicios[i].nomes_exercicios, exercicios[i].grupo[0] + 1);
+
+            for (int s = 0; s < qtd_series; s++)
+            {
+                float carga = exercicios[i].carga[s];
+                int reps = exercicios[i].repeticoes[s];
+                float multiplo = carga / usuario->peso;
+
+                printf("  -> Serie %d: %d reps | %.2f kg | %.2fx o seu peso\n", s + 1, reps, carga, multiplo);
+
+                if (multiplo > melhor_multiplo_global)
+                {
+                    melhor_multiplo_global = multiplo;
+                    melhor_serie = s + 1;
+                    melhor_repeticoes = reps;
+                    melhor_carga = carga;
+                }
+            }
+        }
+    }
+
+    if (encontrado == 0)
+    {
+        printf("\n[Erro] Nenhum exercicio com esse nome foi encontrado.\n");
+    }
+    else
+    {
+        printf("\n========================================\n");
+        printf("MELHOR PERFORMANCE GERAL PARA \"%s\":\n", pesquisa);
+        printf("Carga: %.2f kg | Repeticoes: %d | Serie: %d\n", melhor_carga, melhor_repeticoes, melhor_serie);
+        printf("Voce levantou %.2f vezes o seu peso\n", melhor_multiplo_global);
+        printf("========================================\n");
+    }
+}
