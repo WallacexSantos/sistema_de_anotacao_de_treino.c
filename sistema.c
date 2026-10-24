@@ -15,15 +15,20 @@ struct Exercicio
     float carga[99];
     int series[99];
     int repeticoes[99];
-    int grupo[99];          // Guarda a qual sessão/ficha o exercício pertence
+    int grupo[99];         // Guarda a qual sessão/ficha o exercício pertence
 };
 
 // Struct dedicada apenas ao controle geral do programa
 struct Controle
 {
-    int cadastros;          // Total de exercícios cadastrados no geral
-    int total_sessoes;      // Controla quantas sessões/fichas de treino já foram feitas
+    int cadastros;         // Total de exercícios cadastrados no geral
+    int total_sessoes;     // Controla quantas sessões/fichas de treino já foram feitas
 };
+
+void exibir_erro(const char *mensagem)
+{
+    printf("\n[Erro] %s\nDigite novamente:\n> ", mensagem);
+}
 
 // Declarações de interface
 void interface_menu()
@@ -56,11 +61,15 @@ void interface_alterar_cadastro()
     printf("Escolha uma opcao: ");
 }
 
+void exibir_erro(const char *mensagem)
+{
+    printf("\n[Erro] %s\nDigite novamente:\n> ", mensagem);
+}
 // Funções relacionadas ao cadastro do usuário
 void cadastro_nome(struct Usuario *usuario)
 {
     printf("\n========================================\n");
-    printf("          CADASTRO DE USUARIO           \n");
+    printf("         CADASTRO DE USUARIO            \n");
     printf("========================================\n");
     printf("Digite o seu nome de usuario (max. 20 caracteres):\n> ");
     scanf("%20s", usuario->nome_usuario);
@@ -76,7 +85,7 @@ void cadastro_idade(struct Usuario *usuario)
 
     while (usuario->idade < 12 || usuario->idade > 120)
     {
-        printf("\n[Erro] Idade invalida! A idade permitida e de 12 a 120 anos.\nDigite novamente:\n> ");
+        exibir_erro("Idade invalida! A idade permitida e de 12 a 120 anos.");
         scanf("%d", &usuario->idade);
     }
 }
@@ -88,7 +97,7 @@ void cadastro_peso(struct Usuario *usuario)
 
     while (usuario->peso < 30 || usuario->peso > 300)
     {
-        printf("\n[Erro] Peso invalido! O peso permitido e de 30 a 300 kg.\nDigite novamente:\n> ");
+        exibir_erro("Peso invalido! O peso permitido e de 30 a 300 kg.");
         scanf("%f", &usuario->peso);
     }
 }
@@ -113,7 +122,7 @@ void alterar_cadastro(struct Usuario *usuario)
 
     while (opcao < 1 || opcao > 5)
     {
-        printf("\n[Erro] Opcao invalida, digite um valor entre 1 e 5:\n> ");
+        exibir_erro("Opcao invalida, digite um valor entre 1 e 5:");
         scanf("%d", &opcao);
     }
 
@@ -250,7 +259,7 @@ void calcular_1rm() {
     scanf("%f", &carga);
 
     while(carga <= 0){
-        printf("\n[Erro] Digite valores maiores que zero.\n> ");
+        exibir_erro("Digite valores maiores que zero.");
         scanf("%f", &carga);
     }
 
@@ -258,7 +267,7 @@ void calcular_1rm() {
     scanf("%d", &reps);
 
     while(reps <= 0){
-        printf("\n[Erro] Digite valores maiores que zero.\n> ");
+        exibir_erro("Digite valores maiores que zero.");
         scanf("%d", &reps);
     }
 
@@ -291,7 +300,7 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
 
         while (opcao < 1 || opcao > 7)
         {
-            printf("\n[Erro] Opcao invalida, digite uma opcao valida entre 1 e 7:\n> ");
+            exibir_erro("Opcao invalida, digite uma opcao valida entre 1 e 7:");
             scanf("%d", &opcao);
         }
 
