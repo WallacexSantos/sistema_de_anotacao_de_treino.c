@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 struct Usuario
 {
@@ -279,8 +280,57 @@ void calcular_1rm() {
 }
 
 void melhor_performance(struct Exercicio exercicios[], struct Controle *controle)
-{
+{ 
+    char pesquisa[31]; 
+    int encontrados = 0;
 
+    printf("\n========================================\n");
+    printf("           MELHOR PERFORMANCE           \n");
+    printf("========================================\n");
+    
+    if (controle->cadastros == 0)
+    {
+        printf("Nenhum exercicio cadastrado ate o momento.\n");
+        printf("========================================\n");
+        return;
+    }
+
+    printf("Digite o nome do exercicio que voce deseja analisar:\n> ");
+    scanf("%30s", pesquisa);
+
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+
+    printf("\n--- Resultados para \"%s\" ---\n", pesquisa);
+
+    // Percorre todos os exercicios cadastrados
+    for (int i = 0; i < controle->cadastros; i++)
+    {
+        // Compara o nome cadastrado com o nome pesquisado
+        if (strcmp(exercicios[i].nomes_exercicios, pesquisa) == 0)
+        {
+            encontrados++;
+            printf("\n[Ocorrencia %d] (Sessao/Grupo: %d)\n", encontrados, exercicios[i].grupo[0]);
+            printf("  * Exercicio: %s\n", exercicios[i].nomes_exercicios);
+            printf("    Series: %d\n", exercicios[i].series[0]);
+
+            // Exibe as series, repeticoes e cargas de cada ocorrencia encontrada
+            for (int j = 0; j < exercicios[i].series[0]; j++)
+            {
+                printf("      -> Serie %d: %d reps | %.2f kg\n",
+                       j + 1,
+                       exercicios[i].repeticoes[j],
+                       exercicios[i].carga[j]);
+            }
+        }
+    }
+
+    if (encontrados == 0)
+    {
+        printf("\nNenhum exercicio com o nome \"%s\" foi encontrado.\n", pesquisa);
+    }
+
+    printf("========================================\n");
 }
 
 void avaliar_performance(struct Exercicio exercicios[], struct Controle *controle, struct Usuario *usuario)
