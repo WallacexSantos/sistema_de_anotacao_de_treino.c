@@ -208,7 +208,7 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
     printf("========================================\n");
 }
 
-// Listar fichas de treino agrupadas por sessão (INTOCADA CONFORME PEDIDO)
+// Listar fichas de treino agrupadas por sessão 
 void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
     if (controle->cadastros == 0)
@@ -335,7 +335,8 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
 
 void avaliar_performance(struct Exercicio exercicios[], struct Controle *controle, struct Usuario *usuario)
 {
-
+//criar a matriz contendo as faixas da populacao
+// ideia eh pegar a soma do agachamento terra e supino
 }
 
 // Menu principal
