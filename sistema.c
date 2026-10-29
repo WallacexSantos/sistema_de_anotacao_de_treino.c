@@ -26,11 +26,6 @@ struct Controle
     int total_sessoes;     // Controla quantas sessões/fichas de treino já foram feitas
 };
 
-void exibir_erro(const char *mensagem)
-{
-    printf("\n[Erro] %s\nDigite novamente:\n> ", mensagem);
-}
-
 // Declarações de interface
 void interface_menu()
 {
@@ -62,10 +57,6 @@ void interface_alterar_cadastro()
     printf("Escolha uma opcao: ");
 }
 
-void exibir_erro(const char *mensagem)
-{
-    printf("\n[Erro] %s\nDigite novamente:\n> ", mensagem);
-}
 // Funções relacionadas ao cadastro do usuário
 void cadastro_nome(struct Usuario *usuario)
 {
@@ -86,7 +77,7 @@ void cadastro_idade(struct Usuario *usuario)
 
     while (usuario->idade < 12 || usuario->idade > 120)
     {
-        exibir_erro("Idade invalida! A idade permitida e de 12 a 120 anos.");
+        printf("[Erro] Idade invalida! A idade permitida e de 12 a 120 anos.");
         scanf("%d", &usuario->idade);
     }
 }
@@ -98,7 +89,7 @@ void cadastro_peso(struct Usuario *usuario)
 
     while (usuario->peso < 30 || usuario->peso > 300)
     {
-        exibir_erro("Peso invalido! O peso permitido e de 30 a 300 kg.");
+        printf("[Erro] Peso invalido! O peso permitido e de 30 a 300 kg.");
         scanf("%f", &usuario->peso);
     }
 }
@@ -123,7 +114,7 @@ void alterar_cadastro(struct Usuario *usuario)
 
     while (opcao < 1 || opcao > 5)
     {
-        exibir_erro("Opcao invalida, digite um valor entre 1 e 5:");
+        printf("[Erro] Opcao invalida, digite um valor entre 1 e 5:");
         scanf("%d", &opcao);
     }
 
@@ -159,6 +150,7 @@ void alterar_cadastro(struct Usuario *usuario)
 }
 
 // Cadastrar treino
+
 void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
     int quant_exercicios = 0;
@@ -208,15 +200,42 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
     printf("========================================\n");
 }
 
+void nenhum_cadastro_encontrado(struct Exercicio exercicios[], struct Controle *controle)
+{
+    int opcao;
+
+    printf("\nNenhum exercicio cadastrado ate o momento.\n");
+        printf("\n[0] Retornar ao menu");
+        printf("\n[1] Cadastrar treino\n");
+        scanf("%d", &opcao);
+
+        while(opcao < 0 || opcao > 1){
+            printf("\n[ERRO] Digite uma opcao entre 0 e 1:");
+            scanf("%d", &opcao);
+        }
+        switch(opcao)
+        {
+            case 0:
+
+                break;
+
+            case 1:
+                system("cls");
+                cadastrar_treino(exercicios, controle);
+                break;
+        }
+}
+
+
 // Listar fichas de treino agrupadas por sessão 
 void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
+
     if (controle->cadastros == 0)
     {
-        printf("\nNenhum exercicio cadastrado ate o momento.\n");
-        return;
+       nenhum_cadastro_encontrado(exercicios, controle);
     }
-
+    else{
     printf("\n========================================\n");
     printf("            FICHAS DE TREINO            ");
     printf("\n========================================\n");
@@ -246,6 +265,7 @@ void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *cont
     }
     printf("========================================\n");
 }
+}
 
 // Calculos/analisar performance
 void calcular_1rm() {
@@ -260,7 +280,7 @@ void calcular_1rm() {
     scanf("%f", &carga);
 
     while(carga <= 0){
-        exibir_erro("Digite valores maiores que zero.");
+       printf("[Erro] Digite valores maiores que zero.");
         scanf("%f", &carga);
     }
 
@@ -268,7 +288,7 @@ void calcular_1rm() {
     scanf("%d", &reps);
 
     while(reps <= 0){
-        exibir_erro("Digite valores maiores que zero.");
+        printf("[Erro] Digite valores maiores que zero.");
         scanf("%d", &reps);
     }
 
@@ -284,6 +304,12 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
     char pesquisa[31]; 
     int encontrados = 0;
 
+    if (controle->cadastros == 0)
+    {
+       nenhum_cadastro_encontrado(exercicios, controle);
+    }
+
+    else {
     printf("\n========================================\n");
     printf("           MELHOR PERFORMANCE           \n");
     printf("========================================\n");
@@ -331,6 +357,7 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
     }
 
     printf("========================================\n");
+    }
 }
 
 void avaliar_performance(struct Exercicio exercicios[], struct Controle *controle, struct Usuario *usuario)
@@ -351,7 +378,7 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
 
         while (opcao < 1 || opcao > 7)
         {
-            exibir_erro("Opcao invalida, digite uma opcao valida entre 1 e 7:");
+            printf("[Erro] Opcao invalida, digite uma opcao valida entre 1 e 7:");
             scanf("%d", &opcao);
         }
 
