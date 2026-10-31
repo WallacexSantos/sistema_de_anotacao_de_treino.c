@@ -149,7 +149,6 @@ void alterar_cadastro(struct Usuario *usuario)
     }
 }
 
-// Cadastrar treino
 void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
     int quant_exercicios = 0;
@@ -158,71 +157,72 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
     int opcao = 0;
     
     printf("\n========================================\n");
-    printf("           CADASTRAR TREINO             \n");
+    printf("            CADASTRAR TREINO             \n");
     printf("========================================\n");
-    printf("O treino teve quantos exercicios?\n> ");
-    scanf("%d", &quant_exercicios);
     
-    while(opcao == 0 && quant_exercicios <= 10){
+    // Validação para garantir que a quantidade seja positiva e razoável
+    do {
+        printf("O treino teve quantos exercicios? (1 a 10):\n> ");
+        scanf("%d", &quant_exercicios);
+        
+        if (quant_exercicios <= 0 || quant_exercicios > 10) {
+            printf("[ERRO] A quantidade deve ser entre 1 e 10.\n");
+            continue;
+        }
+
         printf("[AVISO] Confirmar %d exercicios?\n", quant_exercicios);
         printf("[0] SIM [1] NAO\n> ");
         scanf("%d", &opcao);
         
-        while(opcao != 0 && opcao != 1){
+        while (opcao != 0 && opcao != 1) {
             printf("[ERRO] Entradas validas: [0] SIM [1] NAO\n> ");
             scanf("%d", &opcao);
         }
-        if(opcao == 1) {
-            printf("Digite novamente a quantidade de exercicios:\n> ");
-            scanf("%d", &quant_exercicios);
-            opcao = 0;
-        }
-    }
+    } while (opcao == 1);
 
     for (int i = 0; i < quant_exercicios; i++)
     {
-        int idx = controle->cadastros;
 
         printf("\n--- Exercicio %d de %d ---\n", i + 1, quant_exercicios);
         printf("Digite o nome do exercicio:\n> ");
-        scanf("%30s", exercicios[idx].nomes_exercicios);
+        scanf("%30s", exercicios[controle->cadastros].nomes_exercicios);
 
         int c;
         while ((c = getchar()) != '\n' && c != EOF);
 
-        printf("Digite a quantidade de series:\n> ");
-        scanf("%d", &qtd_series);
-        
-        int opcao_serie = 0;
-        while(opcao_serie == 0 && qtd_series <= 10){
+        // Validação da quantidade de séries
+        do {
+            printf("Digite a quantidade de series (1 a 10):\n> ");
+            scanf("%d", &qtd_series);
+
+            if (qtd_series <= 0 || qtd_series > 10) {
+                printf("[ERRO] A quantidade de series deve ser entre 1 e 10.\n");
+                continue;
+            }
+
             printf("[AVISO] Confirmar %d series?\n", qtd_series);
             printf("[0] SIM [1] NAO\n> ");
-            scanf("%d", &opcao_serie);
-            
-            while(opcao_serie != 0 && opcao_serie != 1){
+            scanf("%d", &opcao);
+
+            while (opcao != 0 && opcao != 1) {
                 printf("[ERRO] Entradas validas: [0] SIM [1] NAO\n> ");
-                scanf("%d", &opcao_serie);
+                scanf("%d", &opcao);
             }
-            if(opcao_serie == 1) {
-                printf("Digite novamente a quantidade de series:\n> ");
-                scanf("%d", &qtd_series);
-                opcao_serie = 0;
-            }
-        }
+        } while (opcao == 1);
         
-        exercicios[idx].series[0] = qtd_series;
+        exercicios[controle->cadastros].series[0] = qtd_series;
 
         for (int j = 0; j < qtd_series; j++)
         {
             printf("  -> Serie %d - Repeticoes:\n  > ", j + 1);
-            scanf("%d", &exercicios[idx].repeticoes[j]);
+            scanf("%d", &exercicios[controle->cadastros].repeticoes[j]);
 
             printf("  -> Serie %d - Carga (kg):\n  > ", j + 1);
-            scanf("%f", &exercicios[idx].carga[j]);
+            scanf("%f", &exercicios[controle->cadastros].carga[j]);
         }
 
         // Associa o exercício ao grupo da sessão atual
-        exercicios[idx].grupo[0] = grupo_atual;
+        exercicios[controle->cadastros].grupo[0] = grupo_atual;
 
         controle->cadastros++;
         printf("\n[Sucesso] Exercicio cadastrado\n");
