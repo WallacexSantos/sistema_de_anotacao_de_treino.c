@@ -296,27 +296,30 @@ void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *cont
 
 void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
+    int ficha_escolhida;
+    int grupo_alvo;
+    
+    
     if (controle->cadastros == 0)
     {
         nenhum_cadastro_encontrado(exercicios, controle);
         return;
     }
+    listar_ficha_de_treino(exercicios, controle);
 
-    int ficha_escolhida;
+   
     printf("\n========================================\n");
     printf("         ALTERAR FICHA DE TREINO         \n");
     printf("========================================\n");
     printf("Digite o numero da ficha que deseja alterar (1 a %d):\n> ", controle->total_sessoes);
     scanf("%d", &ficha_escolhida);
 
-    int grupo_alvo = ficha_escolhida - 1;
+    grupo_alvo = ficha_escolhida - 1;
 
     if (grupo_alvo < 0 || grupo_alvo >= controle->total_sessoes) {
         printf("[ERRO] Ficha invalida!\n");
         return;
-    }
-
-    int encontrados = 0;
+    } 
 
     for (int i = 0; i < controle->cadastros; i++)
     {
@@ -348,11 +351,6 @@ void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *contro
             printf("\n[Sucesso] Exercicio atualizado!\n");
         }
     }
-
-    if (encontrados == 0) {
-        printf("[AVISO] Nenhum exercicio encontrado nesta ficha.\n");
-    }
-    printf("========================================\n");
 }
 
 // Calculos/analisar performance
