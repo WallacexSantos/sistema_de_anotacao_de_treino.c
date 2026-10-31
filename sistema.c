@@ -77,7 +77,7 @@ void cadastro_idade(struct Usuario *usuario)
 
     while (usuario->idade < 12 || usuario->idade > 120)
     {
-        printf("[Erro] Idade invalida! A idade permitida e de 12 a 120 anos.");
+        printf("[Erro] Idade invalida! A idade permitida e de 12 a 120 anos.\n> ");
         scanf("%d", &usuario->idade);
     }
 }
@@ -89,7 +89,7 @@ void cadastro_peso(struct Usuario *usuario)
 
     while (usuario->peso < 30 || usuario->peso > 300)
     {
-        printf("[Erro] Peso invalido! O peso permitido e de 30 a 300 kg.");
+        printf("[Erro] Peso invalido! O peso permitido e de 30 a 300 kg.\n> ");
         scanf("%f", &usuario->peso);
     }
 }
@@ -114,7 +114,7 @@ void alterar_cadastro(struct Usuario *usuario)
 
     while (opcao < 1 || opcao > 5)
     {
-        printf("[Erro] Opcao invalida, digite um valor entre 1 e 5:");
+        printf("[Erro] Opcao invalida, digite um valor entre 1 e 5:\n> ");
         scanf("%d", &opcao);
     }
 
@@ -150,17 +150,34 @@ void alterar_cadastro(struct Usuario *usuario)
 }
 
 // Cadastrar treino
-
 void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
     int quant_exercicios = 0;
     int grupo_atual = controle->total_sessoes;
-
+    int qtd_series;
+    int opcao = 0;
+    
     printf("\n========================================\n");
     printf("           CADASTRAR TREINO             \n");
     printf("========================================\n");
     printf("O treino teve quantos exercicios?\n> ");
     scanf("%d", &quant_exercicios);
+    
+    while(opcao == 0 && quant_exercicios <= 10){
+        printf("[AVISO] Confirmar %d exercicios?\n", quant_exercicios);
+        printf("[0] SIM [1] NAO\n> ");
+        scanf("%d", &opcao);
+        
+        while(opcao != 0 && opcao != 1){
+            printf("[ERRO] Entradas validas: [0] SIM [1] NAO\n> ");
+            scanf("%d", &opcao);
+        }
+        if(opcao == 1) {
+            printf("Digite novamente a quantidade de exercicios:\n> ");
+            scanf("%d", &quant_exercicios);
+            opcao = 0;
+        }
+    }
 
     for (int i = 0; i < quant_exercicios; i++)
     {
@@ -170,13 +187,29 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
         printf("Digite o nome do exercicio:\n> ");
         scanf("%30s", exercicios[idx].nomes_exercicios);
 
-        // Limpa o buffer
         int c;
         while ((c = getchar()) != '\n' && c != EOF);
 
         printf("Digite a quantidade de series:\n> ");
-        int qtd_series;
         scanf("%d", &qtd_series);
+        
+        int opcao_serie = 0;
+        while(opcao_serie == 0 && qtd_series <= 10){
+            printf("[AVISO] Confirmar %d series?\n", qtd_series);
+            printf("[0] SIM [1] NAO\n> ");
+            scanf("%d", &opcao_serie);
+            
+            while(opcao_serie != 0 && opcao_serie != 1){
+                printf("[ERRO] Entradas validas: [0] SIM [1] NAO\n> ");
+                scanf("%d", &opcao_serie);
+            }
+            if(opcao_serie == 1) {
+                printf("Digite novamente a quantidade de series:\n> ");
+                scanf("%d", &qtd_series);
+                opcao_serie = 0;
+            }
+        }
+        
         exercicios[idx].series[0] = qtd_series;
 
         for (int j = 0; j < qtd_series; j++)
@@ -195,7 +228,6 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
         printf("\n[Sucesso] Exercicio cadastrado\n");
     }
 
-    // Incrementa a sessão para o próximo cadastro criar um novo grupo
     controle->total_sessoes++;
     printf("========================================\n");
 }
@@ -205,66 +237,62 @@ void nenhum_cadastro_encontrado(struct Exercicio exercicios[], struct Controle *
     int opcao;
 
     printf("\nNenhum exercicio cadastrado ate o momento.\n");
-        printf("\n[0] Retornar ao menu");
-        printf("\n[1] Cadastrar treino\n");
+    printf("\n[0] Retornar ao menu");
+    printf("\n[1] Cadastrar treino\n> ");
+    scanf("%d", &opcao);
+
+    while(opcao < 0 || opcao > 1){
+        printf("\n[ERRO] Digite uma opcao entre 0 e 1:\n> ");
         scanf("%d", &opcao);
+    }
+    switch(opcao)
+    {
+        case 0:
+            break;
 
-        while(opcao < 0 || opcao > 1){
-            printf("\n[ERRO] Digite uma opcao entre 0 e 1:");
-            scanf("%d", &opcao);
-        }
-        switch(opcao)
-        {
-            case 0:
-
-                break;
-
-            case 1:
-                system("cls");
-                cadastrar_treino(exercicios, controle);
-                break;
-        }
+        case 1:
+            system("cls");
+            cadastrar_treino(exercicios, controle);
+            break;
+    }
 }
-
 
 // Listar fichas de treino agrupadas por sessão 
 void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *controle)
 {
-
     if (controle->cadastros == 0)
     {
        nenhum_cadastro_encontrado(exercicios, controle);
     }
-    else{
-    printf("\n========================================\n");
-    printf("            FICHAS DE TREINO            ");
-    printf("\n========================================\n");
-
-    // Passa por cada sessão/grupo cadastrado
-    for (int g = 0; g < controle->total_sessoes; g++)
+    else
     {
-        printf("\n--- Treino / Ficha %d ---\n", g + 1);
+        printf("\n========================================\n");
+        printf("            FICHAS DE TREINO            ");
+        printf("\n========================================\n");
 
-        // Procura e exibe todos os exercícios pertencentes a este grupo
-        for (int i = 0; i < controle->cadastros; i++)
+        for (int g = 0; g < controle->total_sessoes; g++)
         {
-            if (exercicios[i].grupo[0] == g)
-            {
-                printf("  * Exercicio: %s\n", exercicios[i].nomes_exercicios);
-                printf("    Series: %d\n", exercicios[i].series[0]);
+            printf("\n--- Treino / Ficha %d ---\n", g + 1);
 
-                for (int j = 0; j < exercicios[i].series[0]; j++)
+            for (int i = 0; i < controle->cadastros; i++)
+            {
+                if (exercicios[i].grupo[0] == g)
                 {
-                    printf("      -> Serie %d: %d reps | %.2f kg\n",
-                           j + 1,
-                           exercicios[i].repeticoes[j],
-                           exercicios[i].carga[j]);
+                    printf("  * Exercicio: %s\n", exercicios[i].nomes_exercicios);
+                    printf("    Series: %d\n", exercicios[i].series[0]);
+
+                    for (int j = 0; j < exercicios[i].series[0]; j++)
+                    {
+                        printf("      -> Serie %d: %d reps | %.2f kg\n",
+                               j + 1,
+                               exercicios[i].repeticoes[j],
+                               exercicios[i].carga[j]);
+                    }
                 }
             }
         }
+        printf("========================================\n");
     }
-    printf("========================================\n");
-}
 }
 
 // Calculos/analisar performance
@@ -280,15 +308,15 @@ void calcular_1rm() {
     scanf("%f", &carga);
 
     while(carga <= 0){
-       printf("[Erro] Digite valores maiores que zero.");
-        scanf("%f", &carga);
+       printf("[Erro] Digite valores maiores que zero:\n> ");
+       scanf("%f", &carga);
     }
 
     printf("Digite a quantidade de repeticoes:\n> ");
     scanf("%d", &reps);
 
     while(reps <= 0){
-        printf("[Erro] Digite valores maiores que zero.");
+        printf("[Erro] Digite valores maiores que zero:\n> ");
         scanf("%d", &reps);
     }
 
@@ -308,62 +336,52 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
     {
        nenhum_cadastro_encontrado(exercicios, controle);
     }
-
-    else {
-    printf("\n========================================\n");
-    printf("           MELHOR PERFORMANCE           \n");
-    printf("========================================\n");
-    
-    if (controle->cadastros == 0)
+    else 
     {
-        printf("Nenhum exercicio cadastrado ate o momento.\n");
+        printf("\n========================================\n");
+        printf("           MELHOR PERFORMANCE           \n");
         printf("========================================\n");
-        return;
-    }
 
-    printf("Digite o nome do exercicio que voce deseja analisar:\n> ");
-    scanf("%30s", pesquisa);
+        printf("Digite o nome do exercicio que voce deseja analisar:\n> ");
+        scanf("%30s", pesquisa);
 
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF);
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF);
 
-    printf("\n--- Resultados para \"%s\" ---\n", pesquisa);
+        printf("\n--- Resultados para \"%s\" ---\n", pesquisa);
 
-    // Percorre todos os exercicios cadastrados
-    for (int i = 0; i < controle->cadastros; i++)
-    {
-        // Compara o nome cadastrado com o nome pesquisado
-        if (strcmp(exercicios[i].nomes_exercicios, pesquisa) == 0)
+        for (int i = 0; i < controle->cadastros; i++)
         {
-            encontrados++;
-            printf("\n[Ocorrencia %d] (Sessao/Grupo: %d)\n", encontrados, exercicios[i].grupo[0]);
-            printf("  * Exercicio: %s\n", exercicios[i].nomes_exercicios);
-            printf("    Series: %d\n", exercicios[i].series[0]);
-
-            // Exibe as series, repeticoes e cargas de cada ocorrencia encontrada
-            for (int j = 0; j < exercicios[i].series[0]; j++)
+            if (strcmp(exercicios[i].nomes_exercicios, pesquisa) == 0)
             {
-                printf("      -> Serie %d: %d reps | %.2f kg\n",
-                       j + 1,
-                       exercicios[i].repeticoes[j],
-                       exercicios[i].carga[j]);
+                encontrados++;
+                printf("\n[Ocorrencia %d] (Sessao/Grupo: %d)\n", encontrados, exercicios[i].grupo[0]);
+                printf("  * Exercicio: %s\n", exercicios[i].nomes_exercicios);
+                printf("    Series: %d\n", exercicios[i].series[0]);
+
+                for (int j = 0; j < exercicios[i].series[0]; j++)
+                {
+                    printf("      -> Serie %d: %d reps | %.2f kg\n",
+                           j + 1,
+                           exercicios[i].repeticoes[j],
+                           exercicios[i].carga[j]);
+                }
             }
         }
-    }
 
-    if (encontrados == 0)
-    {
-        printf("\nNenhum exercicio com o nome \"%s\" foi encontrado.\n", pesquisa);
-    }
+        if (encontrados == 0)
+        {
+            printf("\nNenhum exercicio com o nome \"%s\" foi encontrado.\n", pesquisa);
+        }
 
-    printf("========================================\n");
+        printf("========================================\n");
     }
 }
 
 void avaliar_performance(struct Exercicio exercicios[], struct Controle *controle, struct Usuario *usuario)
 {
-//criar a matriz contendo as faixas da populacao
-// ideia eh pegar a soma do agachamento terra e supino
+    //criar a matriz contendo as faixas da populacao
+    // ideia eh pegar a soma do agachamento terra e supino
 }
 
 // Menu principal
@@ -378,7 +396,7 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
 
         while (opcao < 1 || opcao > 7)
         {
-            printf("[Erro] Opcao invalida, digite uma opcao valida entre 1 e 7:");
+            printf("[Erro] Opcao invalida, digite uma opcao valida entre 1 e 7:\n> ");
             scanf("%d", &opcao);
         }
 
