@@ -298,8 +298,7 @@ void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *contro
 {
     int ficha_escolhida;
     int grupo_alvo;
-    
-    
+
     if (controle->cadastros == 0)
     {
         nenhum_cadastro_encontrado(exercicios, controle);
@@ -307,7 +306,6 @@ void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *contro
     }
     listar_ficha_de_treino(exercicios, controle);
 
-   
     printf("\n========================================\n");
     printf("         ALTERAR FICHA DE TREINO         \n");
     printf("========================================\n");
@@ -319,13 +317,12 @@ void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *contro
     if (grupo_alvo < 0 || grupo_alvo >= controle->total_sessoes) {
         printf("[ERRO] Ficha invalida!\n");
         return;
-    } 
+    }
 
     for (int i = 0; i < controle->cadastros; i++)
     {
         if (exercicios[i].grupo[0] == grupo_alvo)
         {
-            encontrados++;
             printf("\n--- Alterando Exercicio: %s ---\n", exercicios[i].nomes_exercicios);
 
             printf("Novo nome do exercicio:\n> ");
@@ -438,8 +435,72 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
 
 void avaliar_performance(struct Exercicio exercicios[], struct Controle *controle, struct Usuario *usuario)
 {
-    //criar a matriz contendo as faixas da populacao
-    // ideia eh pegar a soma do agachamento terra e supino
+    float tabela_terra_3col[7][3] = {
+        { 0.8,  1.3,  2.0 },
+        { 1.0,  1.7,  2.4 },
+        { 0.9,  1.6,  2.2 },
+        { 0.8,  1.4,  2.0 },
+        { 0.7,  1.2,  1.7 },
+        { 0.5,  0.9,  1.4 },
+        { 0.4,  0.7,  1.1 }
+    };
+
+    float um_rm_terra;
+    int faixa_etaria = -1;
+    float proporcao;
+
+    printf("\n========================================\n");
+    printf("         AVALIAR PERFORMANCE (TERRA)    \n");
+    printf("========================================\n");
+
+    printf("Usuario: %s\n", usuario->nome_usuario);
+    printf("Idade registrada: %d anos\n", usuario->idade);
+    printf("Peso registrado: %.2f kg\n", usuario->peso);
+
+    printf("\nDigite o seu 1RM estimado no Levantamento Terra (kg):\n> ");
+    scanf("%f", &um_rm_terra);
+
+    while (um_rm_terra <= 0) {
+        printf("[Erro] O 1RM deve ser maior que zero:\n> ");
+        scanf("%f", &um_rm_terra);
+    }
+
+    if (usuario->idade >= 12 && usuario->idade <= 17) {
+        faixa_etaria = 0;
+    } else if (usuario->idade >= 18 && usuario->idade <= 29) {
+        faixa_etaria = 1;
+    } else if (usuario->idade >= 30 && usuario->idade <= 39) {
+        faixa_etaria = 2;
+    } else if (usuario->idade >= 40 && usuario->idade <= 49) {
+        faixa_etaria = 3;
+    } else if (usuario->idade >= 50 && usuario->idade <= 59) {
+        faixa_etaria = 4;
+    } else if (usuario->idade >= 60 && usuario->idade <= 69) {
+        faixa_etaria = 5;
+    } else {
+        faixa_etaria = 6;
+    }
+
+    proporcao = um_rm_terra / usuario->peso;
+
+    printf("\n----------------------------------------\n");
+    printf("RESULTADO DA AVALIACAO:\n");
+    printf("- Peso corporal: %.2f kg\n", usuario->peso);
+    printf("- 1RM Terra: %.2f kg\n", um_rm_terra);
+    printf("- Proporcao: %.2f vezes o seu peso corporal\n", proporcao);
+
+    printf("- Nivel de Forca: ");
+
+    if (proporcao >= tabela_terra_3col[faixa_etaria][2]) {
+        printf("AVANCADO\n");
+    } else if (proporcao >= tabela_terra_3col[faixa_etaria][1]) {
+        printf("INTERMEDIARIO\n");
+    } else if (proporcao >= tabela_terra_3col[faixa_etaria][0]) {
+        printf("INICIANTE\n");
+    } else {
+        printf("ABAIXO DE INICIANTE (Foco em progressao de carga)\n");
+    }
+    printf("========================================\n");
 }
 
 // Menu principal
