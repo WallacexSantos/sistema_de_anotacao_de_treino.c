@@ -503,6 +503,11 @@ void avaliar_performance(struct Exercicio exercicios[], struct Controle *control
     printf("========================================\n");
 }
 
+//nova funcao de  manual no menu
+//sera acessada pelo menu
+//contera um menu proprio que explicara sobre cada uma das funcoes do menu
+//com ela o usuario podera usar o sistema mesmo sendo ligo e tera um norte sobre como usar
+
 // Menu principal
 void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Controle *controle)
 {
