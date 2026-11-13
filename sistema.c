@@ -39,7 +39,8 @@ void interface_menu()
     printf("[5] Avaliar performance\n");
     printf("[6] Alterar cadastro\n");
     printf("[7] Alterar ficha de treino\n");
-    printf("[8] Sair\n");
+    printf("[8] Manual do usuario\n");
+    printf("[9] Sair\n");
     printf("========================================\n");
     printf("Escolha uma opcao: ");
 }
@@ -54,6 +55,20 @@ void interface_alterar_cadastro()
     printf("[3] Peso\n");
     printf("[4] Todas\n");
     printf("[5] Retornar ao menu\n");
+    printf("========================================\n");
+    printf("Escolha uma opcao: ");
+}
+
+void interface_menu_manual()
+{
+    printf("\n========================================\n");
+    printf("         MANUAL DO USUARIO - AJUDA      \n");
+    printf("========================================\n");
+    printf("[1] Introducao e Boas-Vindas\n");
+    printf("[2] Guia das Opcoes do Menu Principal\n");
+    printf("[3] Dicas Importantes para um Bom Uso\n");
+    printf("[4] Sobre o Criador\n");
+    printf("[5] Voltar ao Menu Principal\n");
     printf("========================================\n");
     printf("Escolha uma opcao: ");
 }
@@ -158,7 +173,7 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
     int qtd_series;
 
     printf("\n========================================\n");
-    printf("             CADASTRAR TREINO             \n");
+    printf("             CADASTRAR TREINO           \n");
     printf("========================================\n");
     printf("O treino teve quantos exercicios?\n> ");
     scanf("%d", &quant_exercicios);
@@ -307,7 +322,7 @@ void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *contro
     listar_ficha_de_treino(exercicios, controle);
 
     printf("\n========================================\n");
-    printf("         ALTERAR FICHA DE TREINO         \n");
+    printf("         ALTERAR FICHA DE TREINO        \n");
     printf("========================================\n");
     printf("Digite o numero da ficha que deseja alterar (1 a %d):\n> ", controle->total_sessoes);
     scanf("%d", &ficha_escolhida);
@@ -503,10 +518,104 @@ void avaliar_performance(struct Exercicio exercicios[], struct Controle *control
     printf("========================================\n");
 }
 
-//nova funcao de  manual no menu
-//sera acessada pelo menu
-//contera um menu proprio que explicara sobre cada uma das funcoes do menu
-//com ela o usuario podera usar o sistema mesmo sendo ligo e tera um norte sobre como usar
+void manual_sistema()
+{
+    int opcao;
+    int c;
+
+    do
+    {
+        system("cls");
+        interface_menu_manual();
+        scanf("%d", &opcao);
+
+        while ((c = getchar()) != '\n' && c != EOF);
+
+        while (opcao < 1 || opcao > 5)
+        {
+            printf("[Erro] Opcao invalida! Digite um valor entre 1 e 5:\n> ");
+            scanf("%d", &opcao);
+            while ((c = getchar()) != '\n' && c != EOF);
+        }
+
+        switch (opcao)
+        {
+            case 1:
+                system("cls");
+                printf("\n========================================\n");
+                printf(" 1. INTRODUCAO E BOAS-VINDAS\n");
+                printf("----------------------------------------\n");
+                printf(" Seja muito bem-vindo ao seu assistente \n");
+                printf(" pessoal de treinos! Este programa foi  \n");
+                printf(" desenvolvido para ajudar voce a        \n");
+                printf(" organizar sua rotina de musculacao de  \n");
+                printf(" maneira simples e pratica direto no  \n");
+                printf(" terminal.\n\n");
+                printf(" Com ele, voce podera:\n");
+                printf(" - Registrar seus treinos por sessoes;\n");
+                printf(" - Acompanhar cargas, series e reps;\n");
+                printf(" - Calcular seu 1RM (carga maxima);\n");
+                printf(" - Monitorar sua evolucao e forca.\n");
+                printf("========================================\n");
+                printf("Pressione ENTER para voltar ao menu do manual...");
+                getchar();
+                break;
+
+            case 2:
+                system("cls");
+                printf("\n========================================\n");
+                printf(" 2. GUIA DAS OPCOES DO MENU PRINCIPAL   \n");
+                printf("========================================\n");
+                printf(" [1] CADASTRAR TREINO: Registra exercicios...\n");
+                printf(" [2] LISTAR FICHAS: Mostra treinos salvos...\n");
+                printf(" [3] CALCULAR 1RM: Estima carga maxima...\n");
+                printf(" [4] MELHOR PERFORMANCE: Historico de cargas...\n");
+                printf(" [5] AVALIAR PERFORMANCE: Analisa forca no Terra...\n");
+                printf(" [6] ALTERAR CADASTRO: Altera dados do usuario...\n");
+                printf(" [7] ALTERAR FICHA: Modifica treinos salvos...\n");
+                printf(" [8] MANUAL DO USUARIO: Abre este guia...\n");
+                printf(" [9] SAIR: Encerra o programa.\n");
+                printf("========================================\n");
+                printf("Pressione ENTER para voltar ao menu do manual...");
+                getchar();
+                break;
+
+            case 3:
+                system("cls");
+                printf("\n========================================\n");
+                printf(" 3. DICAS IMPORTANTES PARA UM BOM USO    \n");
+                printf("========================================\n");
+                printf(" - PADRAO DE NOMES:\n");
+                printf("   Escreva o nome dos exercicios sempre\n");
+                printf("   do mesmo jeito (Ex: 'Supino') para \n");
+                printf("   ajudar nas buscas de performance!\n\n");
+                printf(" - VALIDACAO DE DADOS:\n");
+                printf("   O sistema possui travas de seguranca.\n");
+                printf("   Se errar, leia a mensagem e tente de novo.\n");
+                printf("========================================\n");
+                printf("Pressione ENTER para voltar ao menu do manual...");
+                getchar();
+                break;
+
+            case 4:
+                system("cls");
+                printf("\n========================================\n");
+                printf(" 4. SOBRE O CRIADOR                      \n");
+                printf("========================================\n");
+                printf(" Desenvolvido por: Wallace Santos       \n");
+                printf(" GitHub: WallacexSantos                 \n");
+                printf(" Obrigado por utilizar o sistema!       \n");
+                printf("========================================\n");
+                printf("Pressione ENTER para voltar ao menu do manual...");
+                getchar();
+                break;
+
+            case 5:
+                break;
+        }
+
+    } while (opcao != 5);
+}
 
 // Menu principal
 void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Controle *controle)
@@ -518,9 +627,9 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
         interface_menu();
         scanf("%d", &opcao);
 
-        while (opcao < 1 || opcao > 8)
+        while (opcao < 1 || opcao > 9)
         {
-            printf("[Erro] Opcao invalida, digite uma opcao valida entre 1 e 8:\n> ");
+            printf("[Erro] Opcao invalida, digite uma opcao valida entre 1 e 9:\n> ");
             scanf("%d", &opcao);
         }
 
@@ -563,13 +672,18 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
 
             case 8:
                 system("cls");
+                manual_sistema();
+                break;
+
+            case 9:
+                system("cls");
                 printf("\n========================================\n");
                 printf("Saindo do programa...\n");
                 printf("========================================\n");
                 break;
         }
 
-    } while (opcao != 8);
+    } while (opcao != 9);
 }
 
 int main()
