@@ -433,6 +433,10 @@ void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *contro
 
 // Calculos/analisar performance
 
+float calcular_formula_1rm(float carga, int reps) {
+    return carga * (1 + reps / 30.0f);
+}
+
 void calcular_1rm()
 {
     float carga, rm;
@@ -461,7 +465,7 @@ void calcular_1rm()
         scanf("%d", &reps);
     }
 
-    rm = carga * (1 + reps / 30.0);
+    rm = calcular_formula_1rm(carga, reps);
 
     printf("\n========================================\n");
     printf("Seu 1RM estimado e: %.2f kg\n", rm);
