@@ -80,7 +80,7 @@ void cadastro_nome(struct Usuario *usuario)
     printf("\n========================================\n");
     printf("         CADASTRO DE USUARIO            \n");
     printf("========================================\n");
-    printf("Digite o seu nome de usuario (max. 20 caracteres):\n> ");
+    printf("Digite o seu primeiro nome (sem espacos, max. 20 caracteres):\n> ");
     scanf("%20s", usuario->nome_usuario);
 
     int c;
