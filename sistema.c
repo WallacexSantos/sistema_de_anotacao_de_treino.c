@@ -434,7 +434,7 @@ void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *contro
 // Calculos/analisar performance
 
 float calcular_formula_1rm(float carga, int reps) {
-    return carga * (1 + reps / 30.0f);
+    return carga * (1.0f + reps / 30.0f);
 }
 
 void calcular_1rm()
@@ -443,56 +443,63 @@ void calcular_1rm()
     int reps;
     int opcao;
 
-    printf("\n========================================\n");
-    printf("         CALCULADORA DE 1RM             \n");
-    printf("========================================\n");
-
-    printf("Digite a carga levantada (kg):\n> ");
-    scanf("%f", &carga);
-
-    while (carga <= 0)
+    do
     {
-        printf("[Erro] Digite um valor maior que zero:\n> ");
+        printf("\n========================================\n");
+        printf("         CALCULADORA DE 1RM             \n");
+        printf("========================================\n");
+
+        printf("Digite a carga levantada (kg):\n> ");
         scanf("%f", &carga);
-    }
 
-    printf("Digite a quantidade de repeticoes:\n> ");
-    scanf("%d", &reps);
+        while (carga <= 0)
+        {
+            printf("[Erro] Digite um valor maior que zero:\n> ");
+            scanf("%f", &carga);
+        }
 
-    while (reps <= 0)
-    {
-        printf("[Erro] Digite um valor maior que zero:\n> ");
+        printf("Digite a quantidade de repeticoes:\n> ");
         scanf("%d", &reps);
-    }
 
-    rm = calcular_formula_1rm(carga, reps);
+        while (reps <= 0)
+        {
+            printf("[Erro] Digite um valor maior que zero:\n> ");
+            scanf("%d", &reps);
+        }
 
-    printf("\n========================================\n");
-    printf("Seu 1RM estimado e: %.2f kg\n", rm);
-    printf("========================================\n");
+        rm = calcular_formula_1rm(carga, reps);
 
-    printf("\n[0] Retornar ao menu");
-    printf("\n[1] Calcular novamente\n> ");
-    scanf("%d", &opcao);
+        printf("\n========================================\n");
+        printf("1RM estimado: %.1f kg (100%% RM)\n", rm);
+        printf("========================================\n");
+        printf("\nReps |   Carga   |  %% RM\n");
+        printf("-----+-----------+--------\n");
 
-    while (opcao < 0 || opcao > 1)
-    {
-        printf("[ERRO] Digite uma opcao entre 0 e 1:\n> ");
+        for (int r = 1; r <= 15; r++)
+        {
+            float percentual = (30.0f / (30.0f + r)) * 100.0f;
+            float carga_alvo = rm * (30.0f / (30.0f + r));
+
+            printf(" %2d  | %6.1f kg | %5.1f%%\n", r, carga_alvo, percentual);
+        }
+
+        printf("\n[0] Retornar ao menu");
+        printf("\n[1] Calcular novamente\n> ");
         scanf("%d", &opcao);
-    }
 
-    switch (opcao)
-    {
-        case 0:
-            break;
+        while (opcao < 0 || opcao > 1)
+        {
+            printf("[ERRO] Digite uma opcao entre 0 e 1:\n> ");
+            scanf("%d", &opcao);
+        }
 
-        case 1:
+        if (opcao == 1)
+        {
             system("cls");
-            calcular_1rm();
-            break;
-    }
-}
+        }
 
+    } while (opcao == 1);
+}
 
 void melhor_performance(struct Exercicio exercicios[], struct Controle *controle)
 {
