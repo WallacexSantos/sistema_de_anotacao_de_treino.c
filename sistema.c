@@ -9,6 +9,9 @@
     #include <unistd.h>
 #endif
 
+#define ARQUIVO_DADOS "dados_treino.dat"
+#define ARQUIVO_TEMP  "dados_treino.tmp"
+
 struct Usuario
 {
     char nome_usuario[21];
@@ -71,6 +74,54 @@ void limpar_buffer()
 {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
+}
+
+int texto_apenas_espacos(const char *str)
+{
+    for (int i = 0; str[i] != '\0'; i++)
+    {
+        if (!isspace((unsigned char)str[i]))
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void ler_texto(const char *mensagem, char *destino, int tamanho)
+{
+    while (1)
+    {
+        if (mensagem[0] != '\0')
+        {
+            printf("%s", mensagem);
+        }
+
+        if (fgets(destino, tamanho, stdin) == NULL)
+        {
+            destino[0] = '\0';
+            return;
+        }
+
+        size_t len = strlen(destino);
+
+        if (len > 0 && destino[len - 1] == '\n')
+        {
+            destino[len - 1] = '\0';
+        }
+        else
+        {
+            limpar_buffer();
+        }
+
+        if (destino[0] == '\0' || texto_apenas_espacos(destino))
+        {
+            printf("[Erro] O campo nao pode ficar vazio! Digite novamente.\n");
+            continue;
+        }
+
+        return;
+    }
 }
 
 int ler_inteiro(const char *mensagem, const char *erro_intervalo, int min, int max)
@@ -155,6 +206,88 @@ float ler_float(const char *mensagem, const char *erro_intervalo, float min, flo
     }
 }
 
+// Persistência em arquivo binário (com escrita segura via arquivo temporário)
+int salvar_dados(const struct Usuario *usuario, const struct Exercicio exercicios[], const struct Controle *controle)
+{
+    FILE *arq = fopen(ARQUIVO_TEMP, "wb");
+    if (arq == NULL)
+    {
+        printf("[Erro] Nao foi possivel criar arquivo temporario para salvar os dados.\n");
+        return 0;
+    }
+
+    size_t ok_user = fwrite(usuario, sizeof(struct Usuario), 1, arq);
+    size_t ok_ctrl = fwrite(controle, sizeof(struct Controle), 1, arq);
+    size_t ok_ex = 1;
+
+    if (controle->cadastros > 0 && controle->cadastros <= 999)
+    {
+        ok_ex = (fwrite(exercicios, sizeof(struct Exercicio), (size_t)controle->cadastros, arq) == (size_t)controle->cadastros);
+    }
+
+    if (fclose(arq) != 0)
+    {
+        remove(ARQUIVO_TEMP);
+        printf("[Erro] Falha ao fechar o arquivo temporario.\n");
+        return 0;
+    }
+
+    if (ok_user != 1 || ok_ctrl != 1 || !ok_ex)
+    {
+        remove(ARQUIVO_TEMP);
+        printf("[Erro] Falha ao gravar todos os dados. O arquivo original foi preservado.\n");
+        return 0;
+    }
+
+    remove(ARQUIVO_DADOS);
+    if (rename(ARQUIVO_TEMP, ARQUIVO_DADOS) != 0)
+    {
+        printf("[Erro] Nao foi possivel atualizar o arquivo de dados final.\n");
+        return 0;
+    }
+
+    return 1;
+}
+
+int carregar_dados(struct Usuario *usuario, struct Exercicio exercicios[], struct Controle *controle)
+{
+    FILE *arq = fopen(ARQUIVO_DADOS, "rb");
+    if (arq == NULL)
+    {
+        return 0;
+    }
+
+    struct Usuario temp_user;
+    struct Controle temp_ctrl;
+
+    if (fread(&temp_user, sizeof(struct Usuario), 1, arq) != 1 ||
+        fread(&temp_ctrl, sizeof(struct Controle), 1, arq) != 1)
+    {
+        fclose(arq);
+        return 0;
+    }
+
+    if (temp_ctrl.cadastros < 0 || temp_ctrl.cadastros > 999 || temp_ctrl.total_sessoes < 0)
+    {
+        fclose(arq);
+        return 0;
+    }
+
+    if (temp_ctrl.cadastros > 0)
+    {
+        if (fread(exercicios, sizeof(struct Exercicio), (size_t)temp_ctrl.cadastros, arq) != (size_t)temp_ctrl.cadastros)
+        {
+            fclose(arq);
+            return 0;
+        }
+    }
+
+    fclose(arq);
+    *usuario = temp_user;
+    *controle = temp_ctrl;
+    return 1;
+}
+
 // Declarações de interface
 void interface_menu()
 {
@@ -208,9 +341,11 @@ void cadastro_nome(struct Usuario *usuario)
     printf("\n========================================\n");
     printf("         CADASTRO DE USUARIO            \n");
     printf("========================================\n");
-    printf("Digite o seu primeiro nome (sem espacos, max. 20 caracteres):\n> ");
-    scanf("%20s", usuario->nome_usuario);
-    limpar_buffer();
+    ler_texto(
+        "Digite o seu nome (max. 20 caracteres):\n> ",
+        usuario->nome_usuario,
+        sizeof(usuario->nome_usuario)
+    );
 }
 
 void cadastro_idade(struct Usuario *usuario)
@@ -310,9 +445,11 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
     for (int i = 0; i < quant_exercicios; i++)
     {
         printf("\n--- Exercicio %d de %d ---\n", i + 1, quant_exercicios);
-        printf("Digite o nome do exercicio:\n> ");
-        scanf("%30s", exercicios[controle->cadastros].nomes_exercicios);
-        limpar_buffer();
+        ler_texto(
+            "Digite o nome do exercicio:\n> ",
+            exercicios[controle->cadastros].nomes_exercicios,
+            sizeof(exercicios[controle->cadastros].nomes_exercicios)
+        );
 
         qtd_series = ler_inteiro(
             "Digite a quantidade de series:\n> ",
@@ -480,9 +617,11 @@ void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *contro
             printf("\n--- Alterando Exercicio: %s ---\n",
                    exercicios[i].nomes_exercicios);
 
-            printf("Novo nome do exercicio:\n> ");
-            scanf("%30s", exercicios[i].nomes_exercicios);
-            limpar_buffer();
+            ler_texto(
+                "Novo nome do exercicio:\n> ",
+                exercicios[i].nomes_exercicios,
+                sizeof(exercicios[i].nomes_exercicios)
+            );
 
             int nova_qtd_series = ler_inteiro(
                 "Nova quantidade de series:\n> ",
@@ -614,15 +753,17 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
         printf("            MELHOR PERFORMANCE          \n");
         printf("========================================\n");
 
-        printf("Digite o nome do exercicio que voce deseja analisar:\n> ");
-        scanf("%30s", pesquisa);
-        limpar_buffer();
+        ler_texto(
+            "Digite o nome do exercicio que voce deseja analisar:\n> ",
+            pesquisa,
+            sizeof(pesquisa)
+        );
 
         printf("\n--- Resultados para \"%s\" ---\n", pesquisa);
 
         for (int i = 0; i < controle->cadastros; i++)
         {
-            if (strcmp(exercicios[i].nomes_exercicios, pesquisa) == 0)
+            if (iguais_sem_case(exercicios[i].nomes_exercicios, pesquisa))
             {
                 encontrados++;
                 printf("\n[Ocorrencia %d] (Sessao/Grupo: %d)\n", encontrados, exercicios[i].grupo + 1);
@@ -641,7 +782,7 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
                            carga_atual,
                            rm_atual);
 
-                    if ((encontrados == 1 && j == 0) || rm_atual > maior_1rm)
+                    if (rm_atual > maior_1rm)
                     {
                         maior_1rm = rm_atual;
                         melhor_carga = carga_atual;
@@ -747,7 +888,7 @@ void avaliar_performance(struct Exercicio exercicios[], struct Controle *control
         if (!encontrou_terra)
         {
             printf("\nNenhum registro de Levantamento Terra encontrado nas fichas.\n");
-            printf("Cadastre um treino com o nome \"Terra\" (ou \"Levantamento_Terra\")\n");
+            printf("Cadastre um treino com o nome \"Terra\" (ou \"Levantamento Terra\")\n");
             printf("para calcular seu 1RM automaticamente.\n");
             printf("========================================\n");
             printf("\n[0] Retornar ao menu");
@@ -971,8 +1112,9 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
             case 9:
                 limpar_tela();
                 printf("\n========================================\n");
-                printf("Saindo do programa...\n");
+                printf("Salvando dados e saindo do programa...\n");
                 printf("========================================\n");
+                salvar_dados(usuario, exercicios, controle);
                 break;
         }
 
@@ -989,7 +1131,34 @@ int main()
     controle.cadastros = 0;
     controle.total_sessoes = 0;
 
-    cadastro(&usuario);
+    if (carregar_dados(&usuario, exercicios, &controle))
+    {
+        printf("\n========================================\n");
+        printf("Dados salvos encontrados para: %s\n", usuario.nome_usuario);
+        printf("Sessoes registradas: %d | Exercicios: %d\n", controle.total_sessoes, controle.cadastros);
+        printf("========================================\n");
+        printf("[1] Continuar de onde parou\n");
+        printf("[2] Iniciar novo cadastro\n");
+
+        int escolha = ler_inteiro(
+            "> ",
+            "[Erro] Digite 1 para continuar ou 2 para novo cadastro:\n",
+            1, 2
+        );
+
+        if (escolha == 2)
+        {
+            controle.cadastros = 0;
+            controle.total_sessoes = 0;
+            memset(exercicios, 0, sizeof(exercicios));
+            cadastro(&usuario);
+        }
+    }
+    else
+    {
+        cadastro(&usuario);
+    }
+
     menu(&usuario, exercicios, &controle);
 
     return 0;
