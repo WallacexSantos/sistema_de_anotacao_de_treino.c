@@ -12,6 +12,14 @@
 #define ARQUIVO_DADOS "dados_treino.dat"
 #define ARQUIVO_TEMP  "dados_treino.tmp"
 
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
 struct Usuario
 {
     char nome_usuario[21];
@@ -37,14 +45,8 @@ struct Controle
 };
 
 // Funções de portabilidade (Windows / Linux / macOS)
+
 void limpar_tela()
-{
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
-}
 
 void pausar_segundos(int segundos)
 {
