@@ -11,14 +11,7 @@
 
 #define ARQUIVO_DADOS "dados_treino.dat"
 #define ARQUIVO_TEMP  "dados_treino.tmp"
-
-{
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
-}
+#define MAX_EXERCICIOS 999
 
 struct Usuario
 {
@@ -45,8 +38,14 @@ struct Controle
 };
 
 // Funções de portabilidade (Windows / Linux / macOS)
-
 void limpar_tela()
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
 
 void pausar_segundos(int segundos)
 {
@@ -222,7 +221,7 @@ int salvar_dados(const struct Usuario *usuario, const struct Exercicio exercicio
     size_t ok_ctrl = fwrite(controle, sizeof(struct Controle), 1, arq);
     size_t ok_ex = 1;
 
-    if (controle->cadastros > 0 && controle->cadastros <= 999)
+    if (controle->cadastros > 0 && controle->cadastros <= MAX_EXERCICIOS)
     {
         ok_ex = (fwrite(exercicios, sizeof(struct Exercicio), (size_t)controle->cadastros, arq) == (size_t)controle->cadastros);
     }
@@ -269,7 +268,7 @@ int carregar_dados(struct Usuario *usuario, struct Exercicio exercicios[], struc
         return 0;
     }
 
-    if (temp_ctrl.cadastros < 0 || temp_ctrl.cadastros > 999 || temp_ctrl.total_sessoes < 0)
+    if (temp_ctrl.cadastros < 0 || temp_ctrl.cadastros > MAX_EXERCICIOS || temp_ctrl.total_sessoes < 0)
     {
         fclose(arq);
         return 0;
@@ -438,7 +437,7 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
         1, 10
     );
 
-    if (controle->cadastros + quant_exercicios > 999)
+    if (controle->cadastros + quant_exercicios > MAX_EXERCICIOS)
     {
         printf("[Erro] Limite de exercicios cadastrados atingido!\n");
         return;
@@ -1074,6 +1073,7 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
             case 1:
                 limpar_tela();
                 cadastrar_treino(exercicios, controle);
+                salvar_dados(usuario, exercicios, controle);
                 break;
 
             case 2:
@@ -1092,31 +1092,29 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
                 break;
 
             case 5:
-                limpar_tela();
                 avaliar_performance(exercicios, controle, usuario);
                 break;
 
             case 6:
                 limpar_tela();
                 alterar_cadastro(usuario);
+                salvar_dados(usuario, exercicios, controle);
                 break;
 
             case 7:
                 limpar_tela();
                 alterar_ficha_treino(exercicios, controle);
+                salvar_dados(usuario, exercicios, controle);
                 break;
 
             case 8:
-                limpar_tela();
                 manual_sistema();
                 break;
 
             case 9:
-                limpar_tela();
-                printf("\n========================================\n");
-                printf("Salvando dados e saindo do programa...\n");
-                printf("========================================\n");
                 salvar_dados(usuario, exercicios, controle);
+                limpar_tela();
+                printf("Saindo... Ate mais!\n");
                 break;
         }
 
@@ -1125,40 +1123,14 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
 
 int main()
 {
-    struct Usuario usuario;
-    struct Exercicio exercicios[999];
-    struct Controle controle;
+    struct Usuario usuario = {0};
+    struct Exercicio exercicios[MAX_EXERCICIOS] = {0};
+    struct Controle controle = {0};
 
-    // Inicializacao das variaveis de controle
-    controle.cadastros = 0;
-    controle.total_sessoes = 0;
-
-    if (carregar_dados(&usuario, exercicios, &controle))
-    {
-        printf("\n========================================\n");
-        printf("Dados salvos encontrados para: %s\n", usuario.nome_usuario);
-        printf("Sessoes registradas: %d | Exercicios: %d\n", controle.total_sessoes, controle.cadastros);
-        printf("========================================\n");
-        printf("[1] Continuar de onde parou\n");
-        printf("[2] Iniciar novo cadastro\n");
-
-        int escolha = ler_inteiro(
-            "> ",
-            "[Erro] Digite 1 para continuar ou 2 para novo cadastro:\n",
-            1, 2
-        );
-
-        if (escolha == 2)
-        {
-            controle.cadastros = 0;
-            controle.total_sessoes = 0;
-            memset(exercicios, 0, sizeof(exercicios));
-            cadastro(&usuario);
-        }
-    }
-    else
+    if (!carregar_dados(&usuario, exercicios, &controle))
     {
         cadastro(&usuario);
+        salvar_dados(&usuario, exercicios, &controle);
     }
 
     menu(&usuario, exercicios, &controle);
