@@ -11,7 +11,7 @@
 
 #define ARQUIVO_DADOS "dados_treino.dat"
 #define ARQUIVO_TEMP  "dados_treino.tmp"
-#define MAX_EXERCICIOS 999
+#define CAPACIDADE_INICIAL 10
 
 struct Usuario
 {
@@ -35,7 +35,11 @@ struct Controle
 {
     int cadastros;         // Total de exercícios cadastrados no geral
     int total_sessoes;     // Controla quantas sessões/fichas de treino já foram feitas
+    int capacidade;        // Capacidade atual alocada no heap para exercicios
 };
+
+// Protótipos necessários por causa de chamadas mútuas (ex.: menu <-> cadastrar_treino)
+void cadastrar_treino(struct Exercicio **exercicios, struct Controle *controle);
 
 // Funções de portabilidade (Windows / Linux / macOS)
 void limpar_tela()
@@ -207,8 +211,34 @@ float ler_float(const char *mensagem, const char *erro_intervalo, float min, flo
     }
 }
 
+// Garante espaço suficiente no vetor dinâmico de exercícios
+int garantir_capacidade(struct Exercicio **exercicios, struct Controle *controle, int capacidade_minima)
+{
+    if (capacidade_minima <= controle->capacidade && *exercicios != NULL)
+    {
+        return 1;
+    }
+
+    int nova_capacidade = (controle->capacidade > 0) ? controle->capacidade : CAPACIDADE_INICIAL;
+    while (nova_capacidade < capacidade_minima)
+    {
+        nova_capacidade *= 2;
+    }
+
+    struct Exercicio *temp = realloc(*exercicios, (size_t)nova_capacidade * sizeof(struct Exercicio));
+    if (temp == NULL)
+    {
+        printf("[Erro] Falha ao alocar memoria para os exercicios.\n");
+        return 0;
+    }
+
+    *exercicios = temp;
+    controle->capacidade = nova_capacidade;
+    return 1;
+}
+
 // Persistência em arquivo binário (com escrita segura via arquivo temporário)
-int salvar_dados(const struct Usuario *usuario, const struct Exercicio exercicios[], const struct Controle *controle)
+int salvar_dados(const struct Usuario *usuario, const struct Exercicio *exercicios, const struct Controle *controle)
 {
     FILE *arq = fopen(ARQUIVO_TEMP, "wb");
     if (arq == NULL)
@@ -221,9 +251,16 @@ int salvar_dados(const struct Usuario *usuario, const struct Exercicio exercicio
     size_t ok_ctrl = fwrite(controle, sizeof(struct Controle), 1, arq);
     size_t ok_ex = 1;
 
-    if (controle->cadastros > 0 && controle->cadastros <= MAX_EXERCICIOS)
+    if (controle->cadastros > 0)
     {
-        ok_ex = (fwrite(exercicios, sizeof(struct Exercicio), (size_t)controle->cadastros, arq) == (size_t)controle->cadastros);
+        if (exercicios == NULL)
+        {
+            ok_ex = 0;
+        }
+        else
+        {
+            ok_ex = (fwrite(exercicios, sizeof(struct Exercicio), (size_t)controle->cadastros, arq) == (size_t)controle->cadastros);
+        }
     }
 
     if (fclose(arq) != 0)
@@ -250,7 +287,7 @@ int salvar_dados(const struct Usuario *usuario, const struct Exercicio exercicio
     return 1;
 }
 
-int carregar_dados(struct Usuario *usuario, struct Exercicio exercicios[], struct Controle *controle)
+int carregar_dados(struct Usuario *usuario, struct Exercicio **exercicios, struct Controle *controle)
 {
     FILE *arq = fopen(ARQUIVO_DADOS, "rb");
     if (arq == NULL)
@@ -268,7 +305,15 @@ int carregar_dados(struct Usuario *usuario, struct Exercicio exercicios[], struc
         return 0;
     }
 
-    if (temp_ctrl.cadastros < 0 || temp_ctrl.cadastros > MAX_EXERCICIOS || temp_ctrl.total_sessoes < 0)
+    if (temp_ctrl.cadastros < 0 || temp_ctrl.total_sessoes < 0)
+    {
+        fclose(arq);
+        return 0;
+    }
+
+    int cap_alvo = (temp_ctrl.cadastros > CAPACIDADE_INICIAL) ? temp_ctrl.cadastros : CAPACIDADE_INICIAL;
+    struct Exercicio *novo_bloco = malloc((size_t)cap_alvo * sizeof(struct Exercicio));
+    if (novo_bloco == NULL)
     {
         fclose(arq);
         return 0;
@@ -276,16 +321,21 @@ int carregar_dados(struct Usuario *usuario, struct Exercicio exercicios[], struc
 
     if (temp_ctrl.cadastros > 0)
     {
-        if (fread(exercicios, sizeof(struct Exercicio), (size_t)temp_ctrl.cadastros, arq) != (size_t)temp_ctrl.cadastros)
+        if (fread(novo_bloco, sizeof(struct Exercicio), (size_t)temp_ctrl.cadastros, arq) != (size_t)temp_ctrl.cadastros)
         {
+            free(novo_bloco);
             fclose(arq);
             return 0;
         }
     }
 
     fclose(arq);
+
+    free(*exercicios);
+    *exercicios = novo_bloco;
     *usuario = temp_user;
     *controle = temp_ctrl;
+    controle->capacidade = cap_alvo;
     return 1;
 }
 
@@ -421,7 +471,7 @@ void alterar_cadastro(struct Usuario *usuario)
 }
 
 // Cadastrar treino
-void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
+void cadastrar_treino(struct Exercicio **exercicios, struct Controle *controle)
 {
     int quant_exercicios = 0;
     int grupo_atual = controle->total_sessoes;
@@ -437,19 +487,20 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
         1, 10
     );
 
-    if (controle->cadastros + quant_exercicios > MAX_EXERCICIOS)
+    if (!garantir_capacidade(exercicios, controle, controle->cadastros + quant_exercicios))
     {
-        printf("[Erro] Limite de exercicios cadastrados atingido!\n");
         return;
     }
 
     for (int i = 0; i < quant_exercicios; i++)
     {
+        struct Exercicio *atual = &(*exercicios)[controle->cadastros];
+
         printf("\n--- Exercicio %d de %d ---\n", i + 1, quant_exercicios);
         ler_texto(
             "Digite o nome do exercicio:\n> ",
-            exercicios[controle->cadastros].nomes_exercicios,
-            sizeof(exercicios[controle->cadastros].nomes_exercicios)
+            atual->nomes_exercicios,
+            sizeof(atual->nomes_exercicios)
         );
 
         qtd_series = ler_inteiro(
@@ -458,19 +509,19 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
             1, 10
         );
 
-        exercicios[controle->cadastros].series = qtd_series;
+        atual->series = qtd_series;
 
         for (int j = 0; j < qtd_series; j++)
         {
             printf("  -> Serie %d - Repeticoes:\n", j + 1);
-            exercicios[controle->cadastros].repeticoes[j] = ler_inteiro(
+            atual->repeticoes[j] = ler_inteiro(
                 "  > ",
                 "[Erro] Digite um numero de repeticoes entre 1 e 1000:\n",
                 1, 1000
             );
 
             printf("  -> Serie %d - Carga (kg):\n", j + 1);
-            exercicios[controle->cadastros].carga[j] = ler_float(
+            atual->carga[j] = ler_float(
                 "  > ",
                 "[Erro] Digite uma carga maior que zero:\n",
                 0.01f, 2000.0f
@@ -478,7 +529,7 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
         }
 
         // Associa o exercício ao grupo da sessão atual
-        exercicios[controle->cadastros].grupo = grupo_atual;
+        atual->grupo = grupo_atual;
 
         controle->cadastros++;
         printf("\n[Sucesso] Exercicio cadastrado\n");
@@ -488,7 +539,7 @@ void cadastrar_treino(struct Exercicio exercicios[], struct Controle *controle)
     printf("========================================\n");
 }
 
-void nenhum_cadastro_encontrado(struct Exercicio exercicios[], struct Controle *controle)
+void nenhum_cadastro_encontrado(struct Exercicio **exercicios, struct Controle *controle)
 {
     int opcao;
 
@@ -515,7 +566,7 @@ void nenhum_cadastro_encontrado(struct Exercicio exercicios[], struct Controle *
 }
 
 // Função exclusiva para exibir as fichas de treino
-void exibir_fichas(struct Exercicio exercicios[], struct Controle *controle)
+void exibir_fichas(const struct Exercicio *exercicios, const struct Controle *controle)
 {
     printf("\n========================================\n");
     printf("            FICHAS DE TREINO            ");
@@ -547,7 +598,7 @@ void exibir_fichas(struct Exercicio exercicios[], struct Controle *controle)
 }
 
 // Função para listar fichas de treino
-void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *controle)
+void listar_ficha_de_treino(struct Exercicio **exercicios, struct Controle *controle)
 {
     int opcao;
 
@@ -557,7 +608,7 @@ void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *cont
         return;
     }
 
-    exibir_fichas(exercicios, controle);
+    exibir_fichas(*exercicios, controle);
 
     printf("\nVoltar ao menu ou cadastrar mais treinos.\n");
     printf("\n[0] Retornar ao menu");
@@ -582,14 +633,14 @@ void listar_ficha_de_treino(struct Exercicio exercicios[], struct Controle *cont
 }
 
 // Função para alterar ficha de treino
-void alterar_ficha_treino(struct Exercicio exercicios[], struct Controle *controle)
+void alterar_ficha_treino(struct Exercicio *exercicios, const struct Controle *controle)
 {
     int ficha_escolhida;
     int grupo_alvo;
 
     if (controle->cadastros == 0)
     {
-        nenhum_cadastro_encontrado(exercicios, controle);
+        printf("\nNenhum exercicio cadastrado ate o momento.\n");
         return;
     }
 
@@ -732,7 +783,7 @@ void calcular_1rm()
     } while (opcao == 1);
 }
 
-void melhor_performance(struct Exercicio exercicios[], struct Controle *controle)
+void melhor_performance(struct Exercicio **exercicios, struct Controle *controle)
 {
     char pesquisa[31];
     int encontrados = 0;
@@ -749,6 +800,7 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
         int melhores_reps = 0;
         int melhor_serie = 0;
         int melhor_sessao = 0;
+        const struct Exercicio *lista = *exercicios;
 
         printf("\n========================================\n");
         printf("            MELHOR PERFORMANCE          \n");
@@ -764,17 +816,17 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
 
         for (int i = 0; i < controle->cadastros; i++)
         {
-            if (iguais_sem_case(exercicios[i].nomes_exercicios, pesquisa))
+            if (iguais_sem_case(lista[i].nomes_exercicios, pesquisa))
             {
                 encontrados++;
-                printf("\n[Ocorrencia %d] (Sessao/Grupo: %d)\n", encontrados, exercicios[i].grupo + 1);
-                printf("  * Exercicio: %s\n", exercicios[i].nomes_exercicios);
-                printf("    Series: %d\n", exercicios[i].series);
+                printf("\n[Ocorrencia %d] (Sessao/Grupo: %d)\n", encontrados, lista[i].grupo + 1);
+                printf("  * Exercicio: %s\n", lista[i].nomes_exercicios);
+                printf("    Series: %d\n", lista[i].series);
 
-                for (int j = 0; j < exercicios[i].series; j++)
+                for (int j = 0; j < lista[i].series; j++)
                 {
-                    float carga_atual = exercicios[i].carga[j];
-                    int reps_atual = exercicios[i].repeticoes[j];
+                    float carga_atual = lista[i].carga[j];
+                    int reps_atual = lista[i].repeticoes[j];
                     float rm_atual = calcular_formula_1rm(carga_atual, reps_atual);
 
                     printf("      -> Serie %d: %d reps | %.2f kg (1RM est.: %.2f kg)\n",
@@ -789,7 +841,7 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
                         melhor_carga = carga_atual;
                         melhores_reps = reps_atual;
                         melhor_serie = j + 1;
-                        melhor_sessao = exercicios[i].grupo + 1;
+                        melhor_sessao = lista[i].grupo + 1;
                     }
                 }
             }
@@ -832,7 +884,7 @@ void melhor_performance(struct Exercicio exercicios[], struct Controle *controle
     }
 }
 
-void avaliar_performance(struct Exercicio exercicios[], struct Controle *controle, struct Usuario *usuario)
+void avaliar_performance(struct Exercicio **exercicios, struct Controle *controle, struct Usuario *usuario)
 {
     float tabela_terra_3col[7][3] = {
         { 0.8,  1.3,  2.0 },
@@ -855,6 +907,7 @@ void avaliar_performance(struct Exercicio exercicios[], struct Controle *control
         int encontrou_terra = 0;
         int faixa_etaria = -1;
         float proporcao;
+        const struct Exercicio *lista = *exercicios;
 
         limpar_tela();
         printf("\n========================================\n");
@@ -866,12 +919,12 @@ void avaliar_performance(struct Exercicio exercicios[], struct Controle *control
 
         for (int i = 0; i < controle->cadastros; i++)
         {
-            if (terra_registrado(exercicios[i].nomes_exercicios))
+            if (terra_registrado(lista[i].nomes_exercicios))
             {
-                for (int j = 0; j < exercicios[i].series; j++)
+                for (int j = 0; j < lista[i].series; j++)
                 {
-                    float carga_atual = exercicios[i].carga[j];
-                    int reps_atual = exercicios[i].repeticoes[j];
+                    float carga_atual = lista[i].carga[j];
+                    int reps_atual = lista[i].repeticoes[j];
                     float rm_atual = calcular_formula_1rm(carga_atual, reps_atual);
 
                     if (!encontrou_terra || rm_atual > melhor_1rm)
@@ -880,7 +933,7 @@ void avaliar_performance(struct Exercicio exercicios[], struct Controle *control
                         melhor_1rm = rm_atual;
                         melhor_carga = carga_atual;
                         melhores_reps = reps_atual;
-                        melhor_sessao = exercicios[i].grupo + 1;
+                        melhor_sessao = lista[i].grupo + 1;
                     }
                 }
             }
@@ -1052,7 +1105,7 @@ void manual_sistema()
 }
 
 // Menu principal
-void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Controle *controle)
+void menu(struct Usuario *usuario, struct Exercicio **exercicios, struct Controle *controle)
 {
     int opcao;
 
@@ -1073,7 +1126,7 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
             case 1:
                 limpar_tela();
                 cadastrar_treino(exercicios, controle);
-                salvar_dados(usuario, exercicios, controle);
+                salvar_dados(usuario, *exercicios, controle);
                 break;
 
             case 2:
@@ -1098,13 +1151,13 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
             case 6:
                 limpar_tela();
                 alterar_cadastro(usuario);
-                salvar_dados(usuario, exercicios, controle);
+                salvar_dados(usuario, *exercicios, controle);
                 break;
 
             case 7:
                 limpar_tela();
-                alterar_ficha_treino(exercicios, controle);
-                salvar_dados(usuario, exercicios, controle);
+                alterar_ficha_treino(*exercicios, controle);
+                salvar_dados(usuario, *exercicios, controle);
                 break;
 
             case 8:
@@ -1112,7 +1165,7 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
                 break;
 
             case 9:
-                salvar_dados(usuario, exercicios, controle);
+                salvar_dados(usuario, *exercicios, controle);
                 limpar_tela();
                 printf("Saindo... Ate mais!\n");
                 break;
@@ -1124,16 +1177,26 @@ void menu(struct Usuario *usuario, struct Exercicio exercicios[], struct Control
 int main()
 {
     struct Usuario usuario = {0};
-    struct Exercicio exercicios[MAX_EXERCICIOS] = {0};
     struct Controle controle = {0};
+    controle.capacidade = CAPACIDADE_INICIAL;
 
-    if (!carregar_dados(&usuario, exercicios, &controle))
+    struct Exercicio *exercicios = malloc((size_t)controle.capacidade * sizeof(struct Exercicio));
+    if (exercicios == NULL)
+    {
+        printf("[Erro] Memoria insuficiente para iniciar o programa.\n");
+        return 1;
+    }
+
+    if (!carregar_dados(&usuario, &exercicios, &controle))
     {
         cadastro(&usuario);
         salvar_dados(&usuario, exercicios, &controle);
     }
 
-    menu(&usuario, exercicios, &controle);
+    menu(&usuario, &exercicios, &controle);
+
+    free(exercicios);
+    exercicios = NULL;
 
     return 0;
 }
