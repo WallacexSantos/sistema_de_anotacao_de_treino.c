@@ -3,6 +3,7 @@
 #include <string.h>
 #include <ctype.h>
 
+// Headers diferentes para pausa e limpeza de tela conforme o sistema operacional
 #ifdef _WIN32
     #include <windows.h>
 #else
@@ -38,7 +39,7 @@ struct Controle
     int capacidade;        // Capacidade atual alocada no heap para exercicios
 };
 
-// Protótipos necessários por causa de chamadas mútuas (ex.: menu <-> cadastrar_treino)
+// Protótipo necessário por causa de chamadas mútuas (menu / listagens / avaliações <-> cadastrar_treino)
 void cadastrar_treino(struct Exercicio **exercicios, struct Controle *controle);
 
 // Funções de portabilidade (Windows / Linux / macOS)
@@ -60,10 +61,12 @@ void pausar_segundos(int segundos)
 #endif
 }
 
+// Compara duas strings ignorando maiúsculas e minúsculas (locale C/ASCII)
 int iguais_sem_case(const char *a, const char *b)
 {
     while (*a && *b)
     {
+        // Cast para unsigned char evita comportamento indefinido em char assinado
         if (tolower((unsigned char)*a) != tolower((unsigned char)*b))
         {
             return 0;
@@ -75,6 +78,7 @@ int iguais_sem_case(const char *a, const char *b)
 }
 
 // Funções defensivas de leitura
+// Descarta caracteres restantes na linha até '\n' ou EOF para não poluir próximas leituras
 void limpar_buffer()
 {
     int c;
@@ -110,6 +114,7 @@ void ler_texto(const char *mensagem, char *destino, int tamanho)
 
         size_t len = strlen(destino);
 
+        // Remove '\n' final se coube no buffer; caso contrário, limpa o excesso da linha
         if (len > 0 && destino[len - 1] == '\n')
         {
             destino[len - 1] = '\0';
@@ -151,6 +156,7 @@ int ler_inteiro(const char *mensagem, const char *erro_intervalo, int min, int m
             continue;
         }
 
+        // Rejeita entradas mistas (ex.: "12abc") verificando o próximo caractere após o número
         sobra = getchar();
         if (sobra != '\n' && sobra != EOF)
         {
@@ -192,6 +198,7 @@ float ler_float(const char *mensagem, const char *erro_intervalo, float min, flo
             continue;
         }
 
+        // Garante que não há lixo na mesma linha após o valor numérico
         sobra = getchar();
         if (sobra != '\n' && sobra != EOF)
         {
@@ -211,7 +218,7 @@ float ler_float(const char *mensagem, const char *erro_intervalo, float min, flo
     }
 }
 
-// Garante espaço suficiente no vetor dinâmico de exercícios
+// Garante espaço suficiente no vetor dinâmico de exercícios dobrando a capacidade quando preciso
 int garantir_capacidade(struct Exercicio **exercicios, struct Controle *controle, int capacidade_minima)
 {
     if (capacidade_minima <= controle->capacidade && *exercicios != NULL)
@@ -225,6 +232,7 @@ int garantir_capacidade(struct Exercicio **exercicios, struct Controle *controle
         nova_capacidade *= 2;
     }
 
+    // Ponteiro temporário evita perder *exercicios caso o realloc retorne NULL
     struct Exercicio *temp = realloc(*exercicios, (size_t)nova_capacidade * sizeof(struct Exercicio));
     if (temp == NULL)
     {
@@ -237,7 +245,7 @@ int garantir_capacidade(struct Exercicio **exercicios, struct Controle *controle
     return 1;
 }
 
-// Persistência em arquivo binário (com escrita segura via arquivo temporário)
+// Grava em arquivo temporário primeiro e só substitui o arquivo final se tudo for escrito com sucesso
 int salvar_dados(const struct Usuario *usuario, const struct Exercicio *exercicios, const struct Controle *controle)
 {
     FILE *arq = fopen(ARQUIVO_TEMP, "wb");
@@ -287,6 +295,7 @@ int salvar_dados(const struct Usuario *usuario, const struct Exercicio *exercici
     return 1;
 }
 
+// Carrega os dados do arquivo binário para um novo bloco alocado antes de liberar o antigo
 int carregar_dados(struct Usuario *usuario, struct Exercicio **exercicios, struct Controle *controle)
 {
     FILE *arq = fopen(ARQUIVO_DADOS, "rb");
@@ -331,6 +340,7 @@ int carregar_dados(struct Usuario *usuario, struct Exercicio **exercicios, struc
 
     fclose(arq);
 
+    // Só substitui e libera o bloco anterior após validar toda a leitura do arquivo
     free(*exercicios);
     *exercicios = novo_bloco;
     *usuario = temp_user;
@@ -484,7 +494,7 @@ void alterar_cadastro(struct Usuario *usuario)
     }
 }
 
-// Cadastrar treino
+// Recebe ponteiro duplo para poder realocar o vetor de exercícios no heap se faltar espaço
 void cadastrar_treino(struct Exercicio **exercicios, struct Controle *controle)
 {
     int quant_exercicios = 0;
@@ -579,7 +589,7 @@ void nenhum_cadastro_encontrado(struct Exercicio **exercicios, struct Controle *
     }
 }
 
-// Função exclusiva para exibir as fichas de treino
+// Função exclusiva para exibir as fichas agrupadas por sessão (grupo)
 void exibir_fichas(const struct Exercicio *exercicios, const struct Controle *controle)
 {
     printf("\n========================================\n");
@@ -723,7 +733,7 @@ void alterar_ficha_treino(struct Exercicio *exercicios, const struct Controle *c
     printf("========================================\n");
 }
 
-// Cálculos / analisar performance
+// Fórmula de Epley para estimar 1 repetição máxima (1RM)
 float calcular_formula_1rm(float carga, int reps)
 {
     return carga * (1.0f + reps / 30.0f);
@@ -900,6 +910,8 @@ void melhor_performance(struct Exercicio **exercicios, struct Controle *controle
 
 void avaliar_performance(struct Exercicio **exercicios, struct Controle *controle, struct Usuario *usuario)
 {
+    // Linhas: faixas etárias (12-17, 18-29, 30-39, 40-49, 50-59, 60-69, 70+)
+    // Colunas: multiplicadores do peso corporal para iniciante, intermediario e avancado
     float tabela_terra_3col[7][3] = {
         { 0.8,  1.3,  2.0 },
         { 1.0,  1.7,  2.4 },
@@ -1119,7 +1131,7 @@ void manual_sistema()
     } while (opcao != 5);
 }
 
-// Menu principal
+// Menu principal (salva alterações em cadastro, fichas e cadastros de treino)
 void menu(struct Usuario *usuario, struct Exercicio **exercicios, struct Controle *controle)
 {
     int opcao;
@@ -1195,6 +1207,7 @@ int main()
     struct Controle controle = {0};
     controle.capacidade = CAPACIDADE_INICIAL;
 
+    // Alocação inicial no heap; libera no final da main para evitar vazamento de memória
     struct Exercicio *exercicios = malloc((size_t)controle.capacidade * sizeof(struct Exercicio));
     if (exercicios == NULL)
     {
