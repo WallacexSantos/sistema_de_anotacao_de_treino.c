@@ -339,11 +339,24 @@ int carregar_dados(struct Usuario *usuario, struct Exercicio **exercicios, struc
     return 1;
 }
 
+// Mensagem de boas-vindas do Lift Plus
+void boas_vindas_lift_plus(const struct Usuario *usuario)
+{
+    printf("\n========================================\n");
+    printf("        BEM-VINDO AO LIFT PLUS!         \n");
+    printf("========================================\n");
+    printf(" Ola, %s!\n", usuario->nome_usuario);
+    printf(" O Lift Plus e o seu assistente de\n");
+    printf(" musculacao para registrar sessoes,\n");
+    printf(" acompanhar cargas e evoluir seu 1RM.\n");
+    printf("========================================\n");
+}
+
 // Declarações de interface
 void interface_menu()
 {
     printf("\n========================================\n");
-    printf("            MENU PRINCIPAL              \n");
+    printf("         LIFT PLUS - MENU PRINCIPAL     \n");
     printf("========================================\n");
     printf("[1] Cadastrar treino\n");
     printf("[2] Listar fichas de treino\n");
@@ -375,12 +388,12 @@ void interface_alterar_cadastro()
 void interface_menu_manual()
 {
     printf("\n========================================\n");
-    printf("         MANUAL DO USUARIO - AJUDA      \n");
+    printf("     MANUAL DO USUARIO - LIFT PLUS      \n");
     printf("========================================\n");
     printf("[1] Introducao e Boas-Vindas\n");
     printf("[2] Guia das Opcoes do Menu Principal\n");
     printf("[3] Dicas Importantes para um Bom Uso\n");
-    printf("[4] Sobre o Criador\n");
+    printf("[4] Sobre o Lift Plus e o Criador\n");
     printf("[5] Voltar ao Menu Principal\n");
     printf("========================================\n");
     printf("Escolha uma opcao: ");
@@ -390,7 +403,7 @@ void interface_menu_manual()
 void cadastro_nome(struct Usuario *usuario)
 {
     printf("\n========================================\n");
-    printf("         CADASTRO DE USUARIO            \n");
+    printf("       CADASTRO DE USUARIO - LIFT PLUS  \n");
     printf("========================================\n");
     ler_texto(
         "Digite o seu nome (max. 20 caracteres):\n> ",
@@ -424,7 +437,8 @@ void cadastro(struct Usuario *usuario)
     cadastro_peso(usuario);
 
     printf("\n========================================\n");
-    printf("Parabens %s! O seu cadastro foi concluido com sucesso.\n", usuario->nome_usuario);
+    printf("   BEM-VINDO AO LIFT PLUS, %s!\n", usuario->nome_usuario);
+    printf("   Cadastro concluido. Bom treino!\n");
     printf("========================================\n");
 }
 
@@ -1032,17 +1046,17 @@ void manual_sistema()
                 printf("\n========================================\n");
                 printf(" 1. INTRODUCAO E BOAS-VINDAS\n");
                 printf("----------------------------------------\n");
-                printf(" Seja muito bem-vindo ao seu assistente \n");
-                printf(" pessoal de treinos! Este programa foi  \n");
-                printf(" desenvolvido para ajudar voce a        \n");
-                printf(" organizar sua rotina de musculacao de  \n");
-                printf(" maneira simples e pratica direto no  \n");
+                printf(" Bem-vindo ao LIFT PLUS!\n\n");
+                printf(" O Lift Plus foi criado para ajudar voce\n");
+                printf(" a organizar treinos, registrar series,\n");
+                printf(" cargas e repeticoes, estimar seu 1RM e\n");
+                printf(" acompanhar sua evolucao direto no\n");
                 printf(" terminal.\n\n");
-                printf(" Com ele, voce podera:\n");
-                printf(" - Registrar seus treinos por sessoes;\n");
-                printf(" - Acompanhar cargas, series e reps;\n");
-                printf(" - Calcular seu 1RM (carga maxima);\n");
-                printf(" - Monitorar sua evolucao e forca.\n");
+                printf(" Com o Lift Plus, voce pode:\n");
+                printf(" - Cadastrar fichas por sessao de treino;\n");
+                printf(" - Consultar historico e melhor 1RM;\n");
+                printf(" - Avaliar sua forca no Levantamento Terra;\n");
+                printf(" - Alterar cadastro e fichas salvas.\n");
                 printf("========================================\n");
                 printf("Pressione ENTER para voltar ao menu do manual...");
                 getchar();
@@ -1051,7 +1065,7 @@ void manual_sistema()
             case 2:
                 limpar_tela();
                 printf("\n========================================\n");
-                printf(" 2. GUIA DAS OPCOES DO MENU PRINCIPAL   \n");
+                printf(" 2. GUIA DAS OPCOES DO LIFT PLUS        \n");
                 printf("========================================\n");
                 printf(" [1] CADASTRAR TREINO: Registra exercicios...\n");
                 printf(" [2] LISTAR FICHAS: Mostra treinos salvos...\n");
@@ -1072,12 +1086,12 @@ void manual_sistema()
                 printf("\n========================================\n");
                 printf(" 3. DICAS IMPORTANTES PARA UM BOM USO    \n");
                 printf("========================================\n");
-                printf(" - PADRAO DE NOMES:\n");
+                printf(" - PADRAO DE NOMES NO LIFT PLUS:\n");
                 printf("   Escreva o nome dos exercicios sempre\n");
                 printf("   do mesmo jeito (Ex: 'Supino') para \n");
                 printf("   ajudar nas buscas de performance!\n\n");
                 printf(" - VALIDACAO DE DADOS:\n");
-                printf("   O sistema possui travas de seguranca.\n");
+                printf("   O Lift Plus possui travas de seguranca.\n");
                 printf("   Se errar, leia a mensagem e tente de novo.\n");
                 printf("========================================\n");
                 printf("Pressione ENTER para voltar ao menu do manual...");
@@ -1087,11 +1101,12 @@ void manual_sistema()
             case 4:
                 limpar_tela();
                 printf("\n========================================\n");
-                printf(" 4. SOBRE O CRIADOR                      \n");
+                printf(" 4. SOBRE O LIFT PLUS E O CRIADOR       \n");
                 printf("========================================\n");
-                printf(" Desenvolvido por: Wallace Santos       \n");
-                printf(" GitHub: WallacexSantos                 \n");
-                printf(" Obrigado por utilizar o sistema!       \n");
+                printf(" Projeto: Lift Plus\n");
+                printf(" Desenvolvido por: Wallace Santos\n");
+                printf(" GitHub: WallacexSantos\n");
+                printf(" Obrigado por treinar com o Lift Plus!\n");
                 printf("========================================\n");
                 printf("Pressione ENTER para voltar ao menu do manual...");
                 getchar();
@@ -1167,7 +1182,7 @@ void menu(struct Usuario *usuario, struct Exercicio **exercicios, struct Control
             case 9:
                 salvar_dados(usuario, *exercicios, controle);
                 limpar_tela();
-                printf("Saindo... Ate mais!\n");
+                printf("Saindo do Lift Plus... Ate mais!\n");
                 break;
         }
 
@@ -1183,7 +1198,7 @@ int main()
     struct Exercicio *exercicios = malloc((size_t)controle.capacidade * sizeof(struct Exercicio));
     if (exercicios == NULL)
     {
-        printf("[Erro] Memoria insuficiente para iniciar o programa.\n");
+        printf("[Erro] Memoria insuficiente para iniciar o Lift Plus.\n");
         return 1;
     }
 
@@ -1191,6 +1206,11 @@ int main()
     {
         cadastro(&usuario);
         salvar_dados(&usuario, exercicios, &controle);
+    }
+    else
+    {
+        boas_vindas_lift_plus(&usuario);
+        pausar_segundos(2);
     }
 
     menu(&usuario, &exercicios, &controle);
